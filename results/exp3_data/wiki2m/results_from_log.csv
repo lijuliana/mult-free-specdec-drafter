@@ -1,0 +1,7 @@
+variant,eval_set,alpha_sample,alpha_greedy,kl,tokens_per_round_accepted
+exact,wikitext,0.743,0.735,0.394,2.133
+exact,gen,0.735,0.699,0.373,2.158
+nearest,wikitext,0.031,0.011,7.735,0.021
+nearest,gen,0.049,0.010,7.079,0.012
+joint,wikitext,0.299,0.306,3.096,0.424
+joint,gen,0.264,0.218,3.565,0.326

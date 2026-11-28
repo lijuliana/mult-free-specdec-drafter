@@ -1,0 +1,71 @@
+vLLM not installed, using Hugging Face generate
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 6031.08it/s]
+  128/7876
+  256/7876
+  384/7876
+  512/7876
+  640/7876
+  768/7876
+  896/7876
+  1024/7876
+  1152/7876
+  1280/7876
+  1408/7876
+  1536/7876
+  1664/7876
+  1792/7876
+  1920/7876
+  2048/7876
+  2176/7876
+  2304/7876
+  2432/7876
+  2560/7876
+  2688/7876
+  2816/7876
+  2944/7876
+  3072/7876
+  3200/7876
+  3328/7876
+  3456/7876
+  3584/7876
+  3712/7876
+  3840/7876
+  3968/7876
+  4096/7876
+  4224/7876
+  4352/7876
+  4480/7876
+  4608/7876
+  4736/7876
+  4864/7876
+  4992/7876
+  5120/7876
+  5248/7876
+  5376/7876
+  5504/7876
+  5632/7876
+  5760/7876
+  5888/7876
+  6016/7876
+  6144/7876
+  6272/7876
+  6400/7876
+  6528/7876
+  6656/7876
+  6784/7876
+  6912/7876
+  7040/7876
+  7168/7876
+  7296/7876
+  7424/7876
+  7552/7876
+  7680/7876
+  7808/7876
+  7876/7876
+generated 3528448 tokens in 990s
+eval: 64 sequences, 32768 tokens
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+  sample:  other players on this race involved various other ships in the fight , but as there was no official report , we can only guess at the casualties involved in that portion of the battle . The overall casualties were bad , but could probably have been minimized if everyone had actually talked to someone immediately , instead of covering
+train: 7812 sequences, 3999744 tokens
+  sample: uribus was established that included Kathmandu , Pokhara , and the Punia Rural Deanery , but the rest of Nepal remains under the Roman Catholic Archdiocese of Malabar , Kerala , India. Most of the expatriate Roman Catholic Christians in Nepal are migrant workers from India.
+GEN_DONE

@@ -1,0 +1,68 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 11100.87it/s]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 5986.98it/s]
+11:20:23 target feature layers (hidden_states index): [2, 8, 14, 20, 26]
+11:20:31 training on data/gen3b/train.pt: 3999744 tokens
+11:20:57 == lut:nearest:8:all
+11:21:04   fit nearest L=8: layer 0 done (6s)
+11:21:10   fit nearest L=8: layer 1 done (12s)
+11:21:16   fit nearest L=8: layer 2 done (18s)
+11:21:22   fit nearest L=8: layer 3 done (25s)
+11:21:28   fit nearest L=8: layer 4 done (31s)
+11:21:34   fit nearest L=8: layer 5 done (37s)
+11:21:40   fit nearest L=8: layer 6 done (43s)
+11:21:46   fit nearest L=8: layer 7 done (49s)
+11:21:52   fit nearest L=8: layer 8 done (55s)
+11:21:58   fit nearest L=8: layer 9 done (61s)
+11:22:05   fit nearest L=8: layer 10 done (67s)
+11:22:11   fit nearest L=8: layer 11 done (73s)
+11:22:17   fit nearest L=8: layer 12 done (79s)
+11:22:23   fit nearest L=8: layer 13 done (86s)
+11:22:29   fit nearest L=8: layer 14 done (92s)
+11:22:35   fit nearest L=8: layer 15 done (98s)
+11:22:36   joint (base nearest): training 1957.3M parameters
+No prebuilt binary for CUDA 12.9, loading CUDA 12.8 instead. Set BNB_CUDA_VERSION to override.
+11:22:39   step 0/7812 train KL 8.065 val KL 6.720 context/base 0.000 (1s)
+11:24:05   step 200/7812 train KL 4.100 val KL 5.148 context/base 0.000 (87s)
+11:25:31   step 400/7812 train KL 5.480 val KL 5.002 context/base 0.000 (173s)
+11:26:57   step 600/7812 train KL 4.258 val KL 4.588 context/base 0.000 (260s)
+11:28:24   step 800/7812 train KL 4.090 val KL 4.417 context/base 0.000 (346s)
+11:29:51   step 1000/7812 train KL 2.644 val KL 4.386 context/base 0.000 (433s)
+11:31:17   step 1200/7812 train KL 3.175 val KL 4.379 context/base 0.000 (519s)
+11:32:43   step 1400/7812 train KL 3.404 val KL 4.036 context/base 0.000 (605s)
+11:34:09   step 1600/7812 train KL 3.720 val KL 4.041 context/base 0.000 (691s)
+11:35:35   step 1800/7812 train KL 4.429 val KL 4.261 context/base 0.000 (777s)
+11:37:00   step 2000/7812 train KL 4.254 val KL 3.919 context/base 0.000 (863s)
+11:38:26   step 2200/7812 train KL 3.156 val KL 3.919 context/base 0.000 (948s)
+11:39:51   step 2400/7812 train KL 5.321 val KL 4.104 context/base 0.000 (1034s)
+11:41:17   step 2600/7812 train KL 3.438 val KL 3.961 context/base 0.000 (1119s)
+11:42:43   step 2800/7812 train KL 3.784 val KL 4.052 context/base 0.000 (1205s)
+11:44:09   step 3000/7812 train KL 3.972 val KL 3.911 context/base 0.000 (1291s)
+11:45:35   step 3200/7812 train KL 2.271 val KL 3.803 context/base 0.000 (1378s)
+11:47:01   step 3400/7812 train KL 3.229 val KL 3.836 context/base 0.000 (1464s)
+11:48:27   step 3600/7812 train KL 3.946 val KL 3.809 context/base 0.000 (1549s)
+11:49:53   step 3800/7812 train KL 3.606 val KL 3.804 context/base 0.000 (1635s)
+11:51:18   step 4000/7812 train KL 2.843 val KL 3.742 context/base 0.000 (1721s)
+11:52:44   step 4200/7812 train KL 3.484 val KL 3.847 context/base 0.000 (1806s)
+11:54:09   step 4400/7812 train KL 3.222 val KL 3.663 context/base 0.000 (1891s)
+11:55:35   step 4600/7812 train KL 2.697 val KL 3.774 context/base 0.000 (1977s)
+11:57:00   step 4800/7812 train KL 2.898 val KL 3.709 context/base 0.000 (2063s)
+11:58:27   step 5000/7812 train KL 3.935 val KL 3.678 context/base 0.000 (2149s)
+11:59:52   step 5200/7812 train KL 3.376 val KL 3.638 context/base 0.000 (2234s)
+12:01:18   step 5400/7812 train KL 3.581 val KL 3.644 context/base 0.000 (2320s)
+12:02:43   step 5600/7812 train KL 4.072 val KL 3.621 context/base 0.000 (2406s)
+12:04:09   step 5800/7812 train KL 2.661 val KL 3.611 context/base 0.000 (2491s)
+12:05:35   step 6000/7812 train KL 3.577 val KL 3.616 context/base 0.000 (2577s)
+12:07:00   step 6200/7812 train KL 3.102 val KL 3.598 context/base 0.000 (2663s)
+12:08:26   step 6400/7812 train KL 3.599 val KL 3.619 context/base 0.000 (2749s)
+12:09:53   step 6600/7812 train KL 4.731 val KL 3.577 context/base 0.000 (2835s)
+12:11:18   step 6800/7812 train KL 3.004 val KL 3.574 context/base 0.000 (2921s)
+12:12:44   step 7000/7812 train KL 4.983 val KL 3.557 context/base 0.000 (3006s)
+12:14:10   step 7200/7812 train KL 2.165 val KL 3.563 context/base 0.000 (3092s)
+12:15:35   step 7400/7812 train KL 4.299 val KL 3.562 context/base 0.000 (3177s)
+12:17:01   step 7600/7812 train KL 3.478 val KL 3.563 context/base 0.000 (3263s)
+12:18:26   step 7800/7812 train KL 3.500 val KL 3.564 context/base 0.000 (3348s)
+12:18:31   step 7811/7812 train KL 4.120 val KL 3.564 context/base 0.000 (3354s)
+12:19:32   joint          wikitext  s=1: alpha=0.240 greedy=0.245 KL=3.545 tok/round=0.33984375
+12:20:32   joint          gen       s=1: alpha=0.261 greedy=0.223 KL=3.379 tok/round=0.271484375
+12:20:32 done
+[W1109 12:20:33.223783895 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())

@@ -1,0 +1,3 @@
+config,variant,eval_set,base,staleness,alpha_sample,alpha_greedy,kl,accepted_per_round,alpha_hat,train_seconds,n_params
+lut:nearest:8:all,joint,wikitext,nearest,,0.23958156160179184,0.24486301369863014,3.5450300601130595,0.33984375,0.25401459854014596,3354,1957298176
+lut:nearest:8:all,joint,gen,nearest,,0.261205715209304,0.22309197651663404,3.3787993488946304,0.271484375,0.21384615384615385,3354,1957298176

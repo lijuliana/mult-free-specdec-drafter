@@ -1,0 +1,49 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 6044.62it/s]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 6135.66it/s]
+10:48:14 target feature layers (hidden_states index): [2, 8, 14, 20, 26]
+10:48:22 training on data/gen3b/train.pt: 1999872 tokens
+10:48:48 == lut:nearest:8:all
+10:48:55   fit nearest L=8: layer 0 done (6s)
+10:49:01   fit nearest L=8: layer 1 done (13s)
+10:49:07   fit nearest L=8: layer 2 done (19s)
+10:49:13   fit nearest L=8: layer 3 done (25s)
+10:49:19   fit nearest L=8: layer 4 done (31s)
+10:49:25   fit nearest L=8: layer 5 done (37s)
+10:49:31   fit nearest L=8: layer 6 done (43s)
+10:49:37   fit nearest L=8: layer 7 done (49s)
+10:49:43   fit nearest L=8: layer 8 done (55s)
+10:49:49   fit nearest L=8: layer 9 done (61s)
+10:49:55   fit nearest L=8: layer 10 done (67s)
+10:50:02   fit nearest L=8: layer 11 done (73s)
+10:50:08   fit nearest L=8: layer 12 done (80s)
+10:50:14   fit nearest L=8: layer 13 done (86s)
+10:50:20   fit nearest L=8: layer 14 done (92s)
+10:50:26   fit nearest L=8: layer 15 done (98s)
+10:50:27   joint (base nearest): training 1957.3M parameters
+No prebuilt binary for CUDA 12.9, loading CUDA 12.8 instead. Set BNB_CUDA_VERSION to override.
+10:50:30   step 0/3906 train KL 8.005 val KL 6.764 context/base 0.000 (1s)
+10:51:55   step 200/3906 train KL 3.496 val KL 4.521 context/base 0.000 (86s)
+10:53:20   step 400/3906 train KL 5.075 val KL 4.300 context/base 0.000 (171s)
+10:54:45   step 600/3906 train KL 3.809 val KL 4.002 context/base 0.000 (256s)
+10:56:10   step 800/3906 train KL 3.774 val KL 3.958 context/base 0.000 (341s)
+10:57:35   step 1000/3906 train KL 2.661 val KL 4.093 context/base 0.000 (427s)
+10:59:01   step 1200/3906 train KL 2.707 val KL 3.826 context/base 0.000 (512s)
+11:00:26   step 1400/3906 train KL 3.358 val KL 4.041 context/base 0.000 (597s)
+11:01:51   step 1600/3906 train KL 3.502 val KL 3.738 context/base 0.000 (683s)
+11:03:16   step 1800/3906 train KL 3.827 val KL 3.673 context/base 0.000 (768s)
+11:04:41   step 2000/3906 train KL 3.888 val KL 3.602 context/base 0.000 (852s)
+11:06:06   step 2200/3906 train KL 2.897 val KL 3.587 context/base 0.000 (937s)
+11:07:31   step 2400/3906 train KL 5.017 val KL 3.538 context/base 0.000 (1022s)
+11:08:56   step 2600/3906 train KL 3.050 val KL 3.520 context/base 0.000 (1107s)
+11:10:21   step 2800/3906 train KL 3.202 val KL 3.484 context/base 0.000 (1192s)
+11:11:46   step 3000/3906 train KL 3.539 val KL 3.472 context/base 0.000 (1278s)
+11:13:11   step 3200/3906 train KL 1.965 val KL 3.458 context/base 0.000 (1363s)
+11:14:36   step 3400/3906 train KL 2.813 val KL 3.426 context/base 0.000 (1448s)
+11:16:01   step 3600/3906 train KL 3.586 val KL 3.426 context/base 0.000 (1533s)
+11:17:26   step 3800/3906 train KL 3.179 val KL 3.416 context/base 0.000 (1618s)
+11:18:11   step 3905/3906 train KL 3.406 val KL 3.418 context/base 0.000 (1663s)
+11:19:11   joint          wikitext  s=1: alpha=0.257 greedy=0.265 KL=3.405 tok/round=0.3671875
+11:20:11   joint          gen       s=1: alpha=0.277 greedy=0.243 KL=3.234 tok/round=0.28125
+11:20:12 done
+[W1109 11:20:13.954809124 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+GEN2M_DONE

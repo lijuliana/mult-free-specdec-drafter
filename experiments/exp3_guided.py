@@ -240,6 +240,8 @@ def train(target, drafter, fusion, state, mods, tokens, val, args, device, use_c
     else:
         opt = torch.optim.Adam(groups, betas=(0.9, 0.99), foreach=False)  # no full-size temporaries
     base_lrs = [g["lr"] for g in opt.param_groups]
+    # TF32 tensor cores for training matmuls (4x faster than float32 on an A100); evaluation stays exact
+    torch.backends.cuda.matmul.allow_tf32 = True
     n_steps = math.ceil(tokens.shape[0] / args.train_batch)
     gen = torch.Generator().manual_seed(args.seed)
     t0, curve = time.time(), []
@@ -266,6 +268,7 @@ def train(target, drafter, fusion, state, mods, tokens, val, args, device, use_c
             curve.append((step, loss.item(), v, r))
             log(f"  step {step}/{n_steps} train KL {loss.item():.3f} val KL {v:.3f} context/base {r:.3f} "
                 f"({time.time() - t0:.0f}s)")
+    torch.backends.cuda.matmul.allow_tf32 = False
     return curve, time.time() - t0
 
 
@@ -280,6 +283,8 @@ def main():
     ap.add_argument("--train-tokens", type=int, default=1_000_000)
     ap.add_argument("--train-batch", type=int, default=2)
     ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--train-file", default="", help="token tensor [n, seq] (.pt) to train on instead of WikiText")
+    ap.add_argument("--eval-file", action="append", default=[], help="extra eval set, name=path to a token tensor")
     ap.add_argument("--adam8bit", action="store_true", help="8-bit Adam state (bitsandbytes)")
     ap.add_argument("--train-fusion", action="store_true", help="also train the fusion projection (default: fixed random)")
     ap.add_argument("--ctx-lr", type=float, default=1e-4, help="context path learning rate in the warmstart variant")
@@ -332,14 +337,22 @@ def main():
     drafter.model.register_forward_pre_hook(pre_hook, with_kwargs=True)
 
     cal = load_tokens(tok, "train", args.cal_tokens, args.seq_len, args.seed)
-    trn = load_tokens(tok, "train", args.train_tokens, args.seq_len, args.seed + 2)
+    if args.train_file:
+        trn = torch.load(args.train_file).long()[: args.train_tokens // args.seq_len, : args.seq_len]
+        log(f"training on {args.train_file}: {trn.numel()} tokens")
+    else:
+        trn = load_tokens(tok, "train", args.train_tokens, args.seq_len, args.seed + 2)
     ev = load_tokens(tok, "test", args.eval_tokens, args.seq_len, args.seed + 1)
+    evs = {"wikitext": ev}
+    for spec in args.eval_file:
+        name, path = spec.split("=", 1)
+        evs[name] = torch.load(path).long()[: args.eval_tokens // args.seq_len, : args.seq_len]
     val = load_tokens(tok, "validation", 4 * args.seq_len, args.seq_len, args.seed + 3)
     swapper = Swapper(drafter)
     cal_rows = collect_all(drafter, cal, args.batch, device, args.cal_rows, args.seed)
     del cal
 
-    fields = ["config", "variant", "base", "staleness", "alpha_sample", "alpha_greedy", "kl", "accepted_per_round",
+    fields = ["config", "variant", "eval_set", "base", "staleness", "alpha_sample", "alpha_greedy", "kl", "accepted_per_round",
               "alpha_hat", "train_seconds", "n_params"]
     csv_path = out_dir / "results.csv"
     if not csv_path.exists():
@@ -356,18 +369,26 @@ def main():
         keys = [(l, n) for l in cfg["layer_ids"] for n in cfg["names"]]
         best = {}
         def evaluate(variant, base, fusion, use_ctx, secs, n_params):
-            for s in ([1, 3] if use_ctx else [1]):
-                r = teacher_forced(target, drafter, fusion, state, ev, args.batch, device, s)
-                dr = draft_rounds(target, drafter, fusion, state, ev, args.gamma, args.rounds, args.round_batch,
-                                  device, args.seed, pad_id) if s == 1 else dict(accepted_per_round="", alpha_hat="")
-                row = dict(config=cfg_s, variant=variant, base=base, staleness=s if use_ctx else "", **r, **dr,
-                           train_seconds=round(secs), n_params=n_params)
-                with open(csv_path, "a", newline="") as f:
-                    csv.DictWriter(f, fields).writerow(row)
-                log(f"  {variant:14s} s={s}: alpha={r['alpha_sample']:.3f} greedy={r['alpha_greedy']:.3f} "
-                    f"KL={r['kl']:.3f} tok/round={dr['accepted_per_round']}")
+            first = None
+            for set_name, ev_t in evs.items():
+                for s in ([1, 3] if use_ctx else [1]):
+                    r = teacher_forced(target, drafter, fusion, state, ev_t, args.batch, device, s)
+                    dr = draft_rounds(target, drafter, fusion, state, ev_t, args.gamma, args.rounds, args.round_batch,
+                                      device, args.seed, pad_id) if s == 1 else dict(accepted_per_round="", alpha_hat="")
+                    row = dict(config=cfg_s, variant=variant, eval_set=set_name, base=base,
+                               staleness=s if use_ctx else "", **r, **dr, train_seconds=round(secs), n_params=n_params)
+                    with open(csv_path, "a", newline="") as f:
+                        csv.DictWriter(f, fields).writerow(row)
+                    log(f"  {variant:14s} {set_name:9s} s={s}: alpha={r['alpha_sample']:.3f} "
+                        f"greedy={r['alpha_greedy']:.3f} KL={r['kl']:.3f} tok/round={dr['accepted_per_round']}")
+                    if first is None:
+                        first = r
+            return first
 
         for variant in args.variants:
+            if variant == "exact":
+                evaluate("exact", "", None, False, 0.0, 0)
+                continue
             if variant == "warmstart":
                 fusion = Fusion(feat_layers, target.config.hidden_size, args.d_feat).to(device)
                 mods = []
@@ -432,18 +453,9 @@ def main():
                 log(f"  {variant} (base {base}): training {n_params / 1e6:.1f}M parameters")
                 curve, secs = train(target, drafter, fusion, state, mods, trn, val, args, device)
                 meta["curves"][f"{cfg_s}/{variant}"] = curve
-            for s in ([1, 3] if use_ctx else [1]):
-                r = teacher_forced(target, drafter, fusion, state, ev, args.batch, device, s)
-                dr = draft_rounds(target, drafter, fusion, state, ev, args.gamma, args.rounds, args.round_batch,
-                                  device, args.seed, pad_id) if s == 1 else dict(accepted_per_round="", alpha_hat="")
-                row = dict(config=cfg_s, variant=variant, base=base, staleness=s if use_ctx else "", **r, **dr,
-                           train_seconds=round(secs), n_params=n_params)
-                with open(csv_path, "a", newline="") as f:
-                    csv.DictWriter(f, fields).writerow(row)
-                log(f"  {variant:8s} base={base:7s} s={s}: alpha={r['alpha_sample']:.3f} greedy={r['alpha_greedy']:.3f} "
-                    f"KL={r['kl']:.3f} tok/round={dr['accepted_per_round']}")
-                if variant in ("nearest", "recon"):
-                    best[variant] = r["alpha_sample"]
+            r = evaluate(variant, base, fusion, use_ctx, secs, n_params)
+            if variant in ("nearest", "recon"):
+                best[variant] = r["alpha_sample"]
             swapper.restore()
             del mods, fusion
             state.f_pos = None
