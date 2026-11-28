@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights:   3%|▎         | 5/146 [00:00<00:03, 42.19it/s]Loading weights:   7%|▋         | 10/146 [00:00<00:03, 37.96it/s]Loading weights:  10%|▉         | 14/146 [00:00<00:04, 27.10it/s]Loading weights:  20%|█▉        | 29/146 [00:00<00:02, 44.58it/s]Loading weights:  23%|██▎       | 34/146 [00:00<00:02, 44.18it/s]Loading weights:  27%|██▋       | 39/146 [00:00<00:02, 41.19it/s]Loading weights:  30%|███       | 44/146 [00:01<00:03, 27.72it/s]Loading weights:  38%|███▊      | 55/146 [00:01<00:02, 35.51it/s]Loading weights:  40%|████      | 59/146 [00:01<00:02, 33.11it/s]Loading weights:  43%|████▎     | 63/146 [00:01<00:02, 33.71it/s]Loading weights:  51%|█████     | 74/146 [00:01<00:01, 46.35it/s]Loading weights:  54%|█████▍    | 79/146 [00:02<00:01, 45.80it/s]Loading weights:  58%|█████▊    | 84/146 [00:02<00:01, 36.81it/s]Loading weights:  61%|██████    | 89/146 [00:02<00:02, 27.46it/s]Loading weights:  64%|██████▎   | 93/146 [00:02<00:01, 27.39it/s]Loading weights:  66%|██████▋   | 97/146 [00:02<00:01, 29.26it/s]Loading weights:  69%|██████▉   | 101/146 [00:03<00:01, 26.28it/s]Loading weights: 100%|██████████| 146/146 [00:03<00:00, 48.49it/s]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights:   3%|▎         | 7/254 [00:00<00:04, 61.57it/s]Loading weights:   6%|▌         | 14/254 [00:00<00:07, 32.72it/s]Loading weights:   9%|▉         | 23/254 [00:00<00:05, 39.32it/s]Loading weights:  11%|█         | 28/254 [00:00<00:05, 41.31it/s]Loading weights:  13%|█▎        | 33/254 [00:00<00:05, 41.07it/s]Loading weights:  15%|█▍        | 38/254 [00:00<00:05, 38.05it/s]Loading weights:  17%|█▋        | 42/254 [00:01<00:06, 32.20it/s]Loading weights:  19%|█▉        | 49/254 [00:01<00:05, 37.68it/s]Loading weights:  21%|██        | 53/254 [00:01<00:05, 33.70it/s]Loading weights:  23%|██▎       | 59/254 [00:01<00:06, 28.40it/s]Loading weights:  25%|██▍       | 63/254 [00:01<00:06, 30.17it/s]Loading weights:  27%|██▋       | 68/254 [00:01<00:05, 32.34it/s]Loading weights:  30%|███       | 77/254 [00:02<00:04, 43.26it/s]Loading weights:  34%|███▍      | 87/254 [00:02<00:03, 54.17it/s]Loading weights:  37%|███▋      | 93/254 [00:02<00:03, 45.54it/s]Loading weights:  39%|███▉      | 99/254 [00:02<00:03, 42.03it/s]Loading weights:  41%|████      | 104/254 [00:02<00:04, 34.32it/s]Loading weights:  44%|████▍     | 112/254 [00:02<00:03, 39.87it/s]Loading weights:  46%|████▋     | 118/254 [00:03<00:03, 36.52it/s]Loading weights:  48%|████▊     | 122/254 [00:03<00:04, 31.75it/s]Loading weights:  51%|█████     | 130/254 [00:03<00:03, 33.43it/s]Loading weights:  53%|█████▎    | 134/254 [00:03<00:04, 29.35it/s]Loading weights:  54%|█████▍    | 138/254 [00:04<00:05, 22.61it/s]Loading weights:  57%|█████▋    | 144/254 [00:04<00:04, 25.62it/s]Loading weights:  63%|██████▎   | 160/254 [00:04<00:02, 45.13it/s]Loading weights:  65%|██████▌   | 166/254 [00:04<00:02, 40.93it/s]Loading weights:  68%|██████▊   | 172/254 [00:04<00:02, 38.67it/s]Loading weights:  70%|██████▉   | 177/254 [00:04<00:01, 39.32it/s]Loading weights:  72%|███████▏  | 182/254 [00:05<00:02, 30.73it/s]Loading weights:  73%|███████▎  | 186/254 [00:05<00:02, 31.69it/s]Loading weights:  76%|███████▌  | 192/254 [00:05<00:01, 35.42it/s]Loading weights:  77%|███████▋  | 196/254 [00:05<00:01, 32.05it/s]Loading weights:  79%|███████▊  | 200/254 [00:05<00:01, 29.49it/s]Loading weights:  80%|████████  | 204/254 [00:05<00:01, 27.22it/s]Loading weights:  82%|████████▏ | 209/254 [00:05<00:01, 31.12it/s]Loading weights:  86%|████████▌ | 218/254 [00:06<00:01, 35.42it/s]Loading weights:  90%|█████████ | 229/254 [00:06<00:00, 49.34it/s]Loading weights:  93%|█████████▎| 235/254 [00:06<00:00, 48.10it/s]Loading weights:  95%|█████████▍| 241/254 [00:06<00:00, 49.44it/s]Loading weights: 100%|██████████| 254/254 [00:06<00:00, 38.77it/s]
+17:38:15 train 1999872 tokens; eval wikitext 32768, gen 32768
+17:38:21   fit nearest L=8: layer 6 done (7s)
+17:38:27   fit nearest L=8: layer 7 done (13s)
+17:38:34   fit nearest L=8: layer 8 done (19s)
+17:38:40   fit nearest L=8: layer 9 done (25s)
+17:38:40 == all@6-9: 28 projections
+17:38:40   lut_joint: training 489.3M parameters (drafter objective)
+No prebuilt binary for CUDA 12.9, loading CUDA 12.8 instead. Set BNB_CUDA_VERSION to override.
+17:38:44   step 0/3906 KL 0.9994 block err 0.0233 val KL to exact drafter 1.0321 (2s)
+17:39:55   step 500/3906 KL 0.7003 block err 0.0365 val KL to exact drafter 0.7210 (73s)
+17:41:07   step 1000/3906 KL 1.3746 block err 0.0858 val KL to exact drafter 1.6450 (145s)
+17:42:18   step 1500/3906 KL 0.8108 block err 0.0207 val KL to exact drafter 0.7147 (216s)
+17:43:30   step 2000/3906 KL 0.6376 block err 0.0641 val KL to exact drafter 0.6776 (287s)
+17:44:41   step 2500/3906 KL 0.6417 block err 0.0519 val KL to exact drafter 0.6475 (359s)
+17:45:53   step 3000/3906 KL 0.5151 block err 0.0907 val KL to exact drafter 0.6129 (431s)
+17:47:04   step 3500/3906 KL 0.5361 block err 0.0436 val KL to exact drafter 0.6042 (502s)
+17:48:02   step 3905/3906 KL 0.6973 block err 0.0574 val KL to exact drafter 0.6052 (560s)
+17:48:28   lut_joint        wikitext  s=1: alpha 0.583 [0.578, 0.588] greedy 0.571 KL 0.928 tok/round 1.27 [1.13, 1.41] (1.09 bits/weight)
+17:48:54   lut_joint        gen       s=1: alpha 0.561 [0.552, 0.569] greedy 0.516 KL 0.957 tok/round 1.09 [0.98, 1.21] (1.09 bits/weight)
+17:48:54   int2: training 250.9M parameters (drafter objective)
+17:48:55   step 0/3906 KL 1.1632 block err 0.0301 val KL to exact drafter 0.9393 (1s)
+17:49:52   step 500/3906 KL 0.3611 block err 0.0139 val KL to exact drafter 0.3572 (58s)
+17:50:49   step 1000/3906 KL 0.2998 block err 0.0152 val KL to exact drafter 0.3182 (115s)
+17:51:46   step 1500/3906 KL 0.3065 block err 0.0055 val KL to exact drafter 0.2833 (172s)
+17:52:43   step 2000/3906 KL 0.2443 block err 0.0148 val KL to exact drafter 0.2506 (230s)
+17:53:40   step 2500/3906 KL 0.1945 block err 0.0113 val KL to exact drafter 0.2249 (287s)
+17:54:37   step 3000/3906 KL 0.1752 block err 0.0191 val KL to exact drafter 0.2012 (344s)
+17:55:35   step 3500/3906 KL 0.1655 block err 0.0090 val KL to exact drafter 0.1880 (401s)
+17:56:21   step 3905/3906 KL 0.1978 block err 0.0117 val KL to exact drafter 0.1862 (447s)
+17:56:39   int2             wikitext  s=1: alpha 0.690 [0.686, 0.695] greedy 0.677 KL 0.528 tok/round 1.71 [1.54, 1.86] (2.50 bits/weight)
+17:56:58   int2             gen       s=1: alpha 0.678 [0.671, 0.684] greedy 0.640 KL 0.520 tok/round 1.62 [1.48, 1.77] (2.50 bits/weight)
+17:56:58 done
+[W1123 17:56:59.474677114 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+SWEEP_0.3_DONE

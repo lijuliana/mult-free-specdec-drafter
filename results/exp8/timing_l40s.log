@@ -1,0 +1,58 @@
+/opt/pytorch/lib/python3.12/site-packages/torch/cuda/__init__.py:61: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+NVIDIA L40S torch 2.7.0+cu128 triton 3.3.0
+target llama-3.2-3b, 16-bit: 10.551 ms/token
+target llama-3.1-8b, 16-bit: 22.209 ms/token
+drafter 16-bit: 4.308 ms/token
+drafter 4-bit, all projections: 2.321 ms/token
+drafter tables, all projections: 2.356 ms/token
+drafter tables on attention 2-15, 16-bit rest: 4.098 ms/token
+drafter tables on attention 2-15, 4-bit rest: 2.504 ms/token
+drafter tables on down 4-15 and attention 2-15, 4-bit rest: 2.465 ms/token
+drafter tables on MLP, 4-bit attention: 2.151 ms/token
+drafter tables on MLP 4-15, 4-bit rest: 2.192 ms/token
+drafter tables on attention, 4-bit MLP: 2.533 ms/token
+drafter tables in layers 2-15, 4-bit layers 0-1: 2.353 ms/token
+drafter 4-bit, all projections, 4-bit head: 1.791 ms/token
+drafter tables in layers 2-15, 4-bit layers 0-1, 4-bit head: 1.820 ms/token
+drafter tables on MLP, 4-bit attention, 4-bit head: 1.619 ms/token
+drafter tables on attention 2-15, 4-bit rest, 4-bit head: 1.974 ms/token
+drafter tables, all projections, 4-bit head: 1.826 ms/token
+drafter tables on layers 8-8, 16-bit rest: 4.147 ms/token
+drafter 4-bit on layers 8-8, 16-bit rest: 4.155 ms/token
+drafter tables on layers 7-8, 16-bit rest: 4.010 ms/token
+drafter 4-bit on layers 7-8, 16-bit rest: 4.042 ms/token
+drafter tables on layers 6-9, 16-bit rest: 3.742 ms/token
+drafter 4-bit on layers 6-9, 16-bit rest: 3.853 ms/token
+drafter tables on layers 4-11, 16-bit rest: 3.273 ms/token
+drafter 4-bit on layers 4-11, 16-bit rest: 3.341 ms/token
+drafter tables on layers 2-13, 16-bit rest: 2.836 ms/token
+drafter 4-bit on layers 2-13, 16-bit rest: 2.830 ms/token
+
+against Llama-3.2-3B, gamma = 5. 4-bit drafter at acceptance 0.66: 1.28x
+  16-bit                                                     c = 0.408; needs acceptance 0.82 to match it, speedup at its own acceptance 0.74: 1.06x
+  4-bit, all projections                                     c = 0.220; needs acceptance 0.66 to match it, speedup at its own acceptance 0.66: 1.28x
+  tables, all projections                                    c = 0.223; needs acceptance 0.66 to match it
+  tables on attention 2-15, 16-bit rest                      c = 0.388; needs acceptance 0.81 to match it
+  tables on attention 2-15, 4-bit rest                       c = 0.237; needs acceptance 0.68 to match it
+  tables on down 4-15 and attention 2-15, 4-bit rest         c = 0.234; needs acceptance 0.67 to match it
+  tables on MLP, 4-bit attention                             c = 0.204; needs acceptance 0.64 to match it
+  tables on MLP 4-15, 4-bit rest                             c = 0.208; needs acceptance 0.65 to match it
+  tables on attention, 4-bit MLP                             c = 0.240; needs acceptance 0.68 to match it
+  tables in layers 2-15, 4-bit layers 0-1                    c = 0.223; needs acceptance 0.66 to match it
+  4-bit, all projections, 4-bit head                         c = 0.170; needs acceptance 0.60 to match it
+  tables in layers 2-15, 4-bit layers 0-1, 4-bit head        c = 0.173; needs acceptance 0.60 to match it
+  tables on MLP, 4-bit attention, 4-bit head                 c = 0.153; needs acceptance 0.58 to match it
+  tables on attention 2-15, 4-bit rest, 4-bit head           c = 0.187; needs acceptance 0.62 to match it
+  tables, all projections, 4-bit head                        c = 0.173; needs acceptance 0.60 to match it
+  tables on layers 8-8, 16-bit rest                          c = 0.393; needs acceptance 0.81 to match it
+  4-bit on layers 8-8, 16-bit rest                           c = 0.394; needs acceptance 0.81 to match it
+  tables on layers 7-8, 16-bit rest                          c = 0.380; needs acceptance 0.80 to match it
+  4-bit on layers 7-8, 16-bit rest                           c = 0.383; needs acceptance 0.81 to match it
+  tables on layers 6-9, 16-bit rest                          c = 0.355; needs acceptance 0.79 to match it
+  4-bit on layers 6-9, 16-bit rest                           c = 0.365; needs acceptance 0.79 to match it
+  tables on layers 4-11, 16-bit rest                         c = 0.310; needs acceptance 0.75 to match it
+  4-bit on layers 4-11, 16-bit rest                          c = 0.317; needs acceptance 0.75 to match it
+  tables on layers 2-13, 16-bit rest                         c = 0.269; needs acceptance 0.71 to match it
+  4-bit on layers 2-13, 16-bit rest                          c = 0.268; needs acceptance 0.71 to match it
+BENCH_DONE

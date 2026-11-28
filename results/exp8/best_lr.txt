@@ -1,0 +1,8 @@
+lut_joint lr_scale 0.1: final val KL to exact drafter 0.5050
+int2 lr_scale 0.1: final val KL to exact drafter 0.1486
+lut_joint lr_scale 0.004: final val KL to exact drafter 0.6084
+int2 lr_scale 0.004: final val KL to exact drafter 0.2361
+lut_joint lr_scale 0.02: final val KL to exact drafter 0.5329
+int2 lr_scale 0.02: final val KL to exact drafter 0.1701
+BEST lut_joint 0.1
+BEST int2 0.1

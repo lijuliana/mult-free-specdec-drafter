@@ -1,0 +1,15 @@
+WARNING: huggingface-hub 2.4.0 does not provide the extra 'cli'
+Found existing installation: torchaudio 2.11.0+cu129
+Uninstalling torchaudio-2.11.0+cu129:
+  Successfully uninstalled torchaudio-2.11.0+cu129
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files:  10%|█         | 1/10 [00:00<00:00,  9.35it/s]Fetching 10 files:  60%|██████    | 6/10 [00:00<00:00, 31.77it/s]Fetching 10 files:  90%|█████████ | 9/10 [00:20<00:00, 31.77it/s]Fetching 10 files: 100%|██████████| 10/10 [00:26<00:00,  3.33s/it]Fetching 10 files: 100%|██████████| 10/10 [00:26<00:00,  2.67s/it]
+[32m✓ Downloaded[0m
+  path: /home/julianali/.cache/huggingface/hub/models--meta-llama--Llama-3.2-1B/snapshots/4e20de362430cd3b72f300e6b0f18e50e7166e08
+downloaded meta-llama/Llama-3.2-1B
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files:   8%|▊         | 1/12 [00:00<00:01,  8.02it/s]Fetching 12 files:  50%|█████     | 6/12 [00:00<00:00, 30.09it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:00<00:00, 17.62it/s]Fetching 12 files:  83%|████████▎ | 10/12 [00:20<00:00, 17.62it/s]Fetching 12 files:  92%|█████████▏| 11/12 [00:24<00:03,  3.64s/it]Fetching 12 files: 100%|██████████| 12/12 [00:57<00:00,  8.86s/it]Fetching 12 files: 100%|██████████| 12/12 [00:57<00:00,  4.76s/it]
+[32m✓ Downloaded[0m
+  path: /home/julianali/.cache/huggingface/hub/models--meta-llama--Llama-3.2-3B/snapshots/13afe5124825b4f3751f836b40dafda64c1ed062
+downloaded meta-llama/Llama-3.2-3B
+SETUP_DONE

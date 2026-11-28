@@ -1,0 +1,106 @@
+{
+  "drafter": "meta-llama/Llama-3.2-1B",
+  "target": "meta-llama/Llama-3.2-3B",
+  "configs": [
+    "all@6-9"
+  ],
+  "variants": [
+    "exact",
+    "int4",
+    "int2_rtn",
+    "lut_nearest",
+    "lut_joint_guided"
+  ],
+  "objective": "drafter",
+  "mse_weight": 1.0,
+  "cal_tokens": 200000,
+  "cal_rows": 16384,
+  "train_tokens": 2000000,
+  "train_batch": 1,
+  "lr": 0.001,
+  "table_lr": 0.02,
+  "ctx_lr": 0.0001,
+  "lr_scale": 0.1,
+  "val_seqs": 16,
+  "d_feat": 1024,
+  "adam8bit": true,
+  "eval_file": [
+    "gen=data/gen3b/eval.pt"
+  ],
+  "eval_tokens": 32768,
+  "seq_len": 512,
+  "batch": 2,
+  "gamma": 5,
+  "rounds": 512,
+  "round_batch": 16,
+  "lam": 3.0,
+  "log_every": 500,
+  "out": "results/exp8/main",
+  "seed": 0,
+  "data_seed": 0,
+  "feat_layers": [
+    2,
+    8,
+    14,
+    20,
+    26
+  ],
+  "curves": {
+    "all@6-9/lut_joint_guided/seed0/lr0.1": [
+      [
+        0,
+        1.0112276077270508,
+        0.023296058177947998,
+        NaN
+      ],
+      [
+        500,
+        0.5874958634376526,
+        0.02405991591513157,
+        NaN
+      ],
+      [
+        1000,
+        0.5161751508712769,
+        0.03241743892431259,
+        NaN
+      ],
+      [
+        1500,
+        0.5944178700447083,
+        0.012316602282226086,
+        NaN
+      ],
+      [
+        2000,
+        0.5343407392501831,
+        0.03802487254142761,
+        NaN
+      ],
+      [
+        2500,
+        0.515842080116272,
+        0.03245555981993675,
+        NaN
+      ],
+      [
+        3000,
+        0.4393608272075653,
+        0.059085946530103683,
+        NaN
+      ],
+      [
+        3500,
+        0.4599064588546753,
+        0.028651950880885124,
+        NaN
+      ],
+      [
+        3905,
+        0.6163166165351868,
+        0.037865325808525085,
+        NaN
+      ]
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 5594.50it/s]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 5672.63it/s]
+15:44:53 train 1999872 tokens; eval wikitext 32768, gen 32768
+15:45:00   fit nearest L=8: layer 6 done (6s)
+15:45:06   fit nearest L=8: layer 7 done (12s)
+15:45:12   fit nearest L=8: layer 8 done (19s)
+15:45:18   fit nearest L=8: layer 9 done (25s)
+15:45:18 == all@6-9: 28 projections
+15:45:18   lut_joint: training 489.3M parameters (drafter objective)
+No prebuilt binary for CUDA 12.9, loading CUDA 12.8 instead. Set BNB_CUDA_VERSION to override.
+15:45:21   step 0/3906 KL 0.9907 block err 0.0233 val KL to exact drafter 1.0555 (1s)
+15:46:36   step 500/3906 KL 0.6284 block err 0.0196 val KL to exact drafter 0.6115 (76s)
+15:47:50   step 1000/3906 KL 0.5411 block err 0.0254 val KL to exact drafter 0.5820 (150s)
+15:49:04   step 1500/3906 KL 0.6209 block err 0.0097 val KL to exact drafter 0.5605 (224s)
+15:50:18   step 2000/3906 KL 0.5727 block err 0.0299 val KL to exact drafter 0.5465 (299s)
+15:51:33   step 2500/3906 KL 0.5583 block err 0.0259 val KL to exact drafter 0.5360 (373s)
+15:52:48   step 3000/3906 KL 0.4538 block err 0.0477 val KL to exact drafter 0.5384 (448s)
+15:54:02   step 3500/3906 KL 0.4972 block err 0.0232 val KL to exact drafter 0.5340 (523s)
+15:55:03   step 3905/3906 KL 0.6672 block err 0.0305 val KL to exact drafter 0.5329 (583s)
+15:55:29   lut_joint        wikitext  s=1: alpha 0.595 [0.590, 0.600] greedy 0.583 KL 0.860 tok/round 1.23 [1.10, 1.37] (1.09 bits/weight)
+15:55:55   lut_joint        gen       s=1: alpha 0.587 [0.580, 0.593] greedy 0.546 KL 0.835 tok/round 1.15 [1.03, 1.28] (1.09 bits/weight)
+15:55:55   int2: training 250.9M parameters (drafter objective)
+15:55:56   step 0/3906 KL 1.1632 block err 0.0301 val KL to exact drafter 0.9411 (1s)
+15:56:54   step 500/3906 KL 0.2526 block err 0.0113 val KL to exact drafter 0.2501 (59s)
+15:57:53   step 1000/3906 KL 0.1937 block err 0.0119 val KL to exact drafter 0.2145 (118s)
+15:58:51   step 1500/3906 KL 0.2367 block err 0.0044 val KL to exact drafter 0.1958 (176s)
+15:59:50   step 2000/3906 KL 0.2020 block err 0.0124 val KL to exact drafter 0.1854 (235s)
+16:00:49   step 2500/3906 KL 0.1652 block err 0.0103 val KL to exact drafter 0.1782 (294s)
+16:01:47   step 3000/3906 KL 0.1579 block err 0.0187 val KL to exact drafter 0.1730 (352s)
+16:02:45   step 3500/3906 KL 0.1557 block err 0.0090 val KL to exact drafter 0.1705 (411s)
+16:03:33   step 3905/3906 KL 0.1932 block err 0.0116 val KL to exact drafter 0.1701 (458s)
+16:03:51   int2             wikitext  s=1: alpha 0.692 [0.687, 0.696] greedy 0.676 KL 0.524 tok/round 1.72 [1.56, 1.89] (2.50 bits/weight)
+16:04:09   int2             gen       s=1: alpha 0.684 [0.678, 0.690] greedy 0.646 KL 0.505 tok/round 1.72 [1.57, 1.87] (2.50 bits/weight)
+16:04:09 done
+[W1123 16:04:11.131750477 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+SWEEP_0.02_DONE

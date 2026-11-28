@@ -188,6 +188,10 @@ def main():
         "tables on attention 2-15, 4-bit rest, 4-bit head": (lambda l, n: "lut" if (n in attn and l >= 2) else "int4", "int4"),
         "tables, all projections, 4-bit head": (lambda l, n: "lut", "int4"),
     }
+    # experiment 8: one block of middle layers replaced, the rest 16-bit
+    for a, b in ((8, 8), (7, 8), (6, 9), (4, 11), (2, 13)):
+        drafters[f"tables on layers {a}-{b}, 16-bit rest"] = (lambda l, n, a=a, b=b: "lut" if a <= l <= b else "bf16", "bf16")
+        drafters[f"4-bit on layers {a}-{b}, 16-bit rest"] = (lambda l, n, a=a, b=b: "int4" if a <= l <= b else "bf16", "bf16")
     res = {}
     for tname in ("llama-3.2-3b", "llama-3.1-8b"):
         m = Model(tname, lambda l, n: "bf16")

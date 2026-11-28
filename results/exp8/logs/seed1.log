@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 6081.84it/s]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 5467.78it/s]
+17:19:03 train 1999872 tokens; eval wikitext 32768, gen 32768
+17:19:09   fit nearest L=8: layer 6 done (6s)
+17:19:15   fit nearest L=8: layer 7 done (12s)
+17:19:21   fit nearest L=8: layer 8 done (18s)
+17:19:28   fit nearest L=8: layer 9 done (25s)
+17:19:28 == all@6-9: 28 projections
+17:19:28   lut_joint: training 489.3M parameters (drafter objective)
+No prebuilt binary for CUDA 12.9, loading CUDA 12.8 instead. Set BNB_CUDA_VERSION to override.
+17:19:31   step 0/3906 KL 1.0021 block err 0.0216 val KL to exact drafter 1.0479 (1s)
+17:20:45   step 500/3906 KL 0.6648 block err 0.0288 val KL to exact drafter 0.6000 (76s)
+17:22:01   step 1000/3906 KL 0.5714 block err 0.0357 val KL to exact drafter 0.5785 (151s)
+17:23:15   step 1500/3906 KL 0.6650 block err 0.0342 val KL to exact drafter 0.5514 (225s)
+17:24:28   step 2000/3906 KL 0.6578 block err 0.0395 val KL to exact drafter 0.5271 (299s)
+17:25:41   step 2500/3906 KL 0.4771 block err 0.0323 val KL to exact drafter 0.5152 (372s)
+17:26:55   step 3000/3906 KL 0.4686 block err 0.0582 val KL to exact drafter 0.5023 (445s)
+17:28:08   step 3500/3906 KL 0.5562 block err 0.0320 val KL to exact drafter 0.5019 (518s)
+17:29:07   step 3905/3906 KL 0.4534 block err 0.0373 val KL to exact drafter 0.4982 (578s)
+17:29:33   lut_joint        wikitext  s=1: alpha 0.606 [0.601, 0.611] greedy 0.594 KL 0.826 tok/round 1.27 [1.13, 1.42] (1.09 bits/weight)
+17:29:58   lut_joint        gen       s=1: alpha 0.592 [0.585, 0.599] greedy 0.554 KL 0.818 tok/round 1.11 [1.00, 1.24] (1.09 bits/weight)
+17:29:58 done
+[W1123 17:30:00.953206487 AllocatorConfig.cpp:28] Warning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (function operator())
+SEED1_DONE
