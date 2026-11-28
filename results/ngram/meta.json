@@ -1,0 +1,17 @@
+{
+  "target": "meta-llama/Llama-3.2-3B",
+  "corpus_tokens": 100000000,
+  "gen_train": "data/gen3b/train.pt",
+  "eval_file": [
+    "gen=data/gen3b/eval.pt"
+  ],
+  "eval_tokens": 16384,
+  "seq_len": 512,
+  "gamma": 5,
+  "rounds": 512,
+  "round_batch": 16,
+  "target_ms": 16.15,
+  "out": "results/ngram",
+  "seed": 0,
+  "dtype": "bfloat16"
+}

@@ -1,0 +1,21 @@
+corpus: wikitext 100000000, gen 3999744 tokens (92s)
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 5039.63it/s]
+== tables from wikitext (100000000 tokens)
+  1-token contexts: 64096 distinct
+  2-token contexts: 8079671 distinct
+  3-token contexts: 33534699 distinct
+  built in 161s
+  online=False wikitext  alpha=0.248 greedy=0.350 tok/round=0.50 alpha_hat=0.332 draft 24 us/token speedup 1.48x
+  online=False gen       alpha=0.135 greedy=0.228 tok/round=0.34 alpha_hat=0.256 draft 32 us/token speedup 1.33x
+  online=True  wikitext  alpha=0.232 greedy=0.309 tok/round=0.48 alpha_hat=0.324 draft 17 us/token speedup 1.47x
+  online=True  gen       alpha=0.163 greedy=0.248 tok/round=0.55 alpha_hat=0.368 draft 23 us/token speedup 1.57x
+== tables from wikitext+gen (103999744 tokens)
+  1-token contexts: 80306 distinct
+  2-token contexts: 8800187 distinct
+  3-token contexts: 35497021 distinct
+  built in 170s
+  online=False wikitext  alpha=0.248 greedy=0.351 tok/round=0.50 alpha_hat=0.333 draft 24 us/token speedup 1.49x
+  online=False gen       alpha=0.146 greedy=0.246 tok/round=0.36 alpha_hat=0.263 draft 30 us/token speedup 1.34x
+  online=True  wikitext  alpha=0.232 greedy=0.309 tok/round=0.48 alpha_hat=0.326 draft 18 us/token speedup 1.47x
+  online=True  gen       alpha=0.169 greedy=0.257 tok/round=0.56 alpha_hat=0.371 draft 23 us/token speedup 1.57x
+NGRAM_DONE

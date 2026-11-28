@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/146 [00:00<?, ?it/s]Loading weights: 100%|██████████| 146/146 [00:00<00:00, 5237.63it/s]
+Loading weights:   0%|          | 0/254 [00:00<?, ?it/s]Loading weights: 100%|██████████| 254/254 [00:00<00:00, 6142.06it/s]
+08:52:01 cal 199680, fit 524288, eval 16384 tokens
+08:52:01 19344 tokens get corrections (1.27 GB at 16 bits for 16 layers); they cover 98.5% of fit positions and 95.4% of eval positions
+08:52:38   fit nearest L=8: layer 0 done (16s)
+08:52:54   fit nearest L=8: layer 1 done (32s)
+08:53:10   fit nearest L=8: layer 2 done (48s)
+08:53:26   fit nearest L=8: layer 3 done (64s)
+08:53:42   fit nearest L=8: layer 4 done (80s)
+08:53:58   fit nearest L=8: layer 5 done (96s)
+08:54:14   fit nearest L=8: layer 6 done (112s)
+08:54:30   fit nearest L=8: layer 7 done (128s)
+08:54:46   fit nearest L=8: layer 8 done (144s)
+08:55:02   fit nearest L=8: layer 9 done (160s)
+08:55:18   fit nearest L=8: layer 10 done (176s)
+08:55:34   fit nearest L=8: layer 11 done (192s)
+08:55:50   fit nearest L=8: layer 12 done (208s)
+08:56:06   fit nearest L=8: layer 13 done (224s)
+08:56:22   fit nearest L=8: layer 14 done (240s)
+08:56:38   fit nearest L=8: layer 15 done (256s)
+08:56:51 [all] no correction: alpha=0.026 greedy=0.000
+08:57:13 [all] layer 0: relative error 12.3780 -> 1.1353 (35s)
+08:57:58 [all] layer 1: relative error 2.3393 -> 1.1034 (80s)
+08:58:37 [all] layer 2: relative error 1.1023 -> 1.0920 (118s)
+08:59:18 [all] layer 3: relative error 1.0911 -> 1.0902 (160s)
+09:00:09 [all] layer 4: relative error 1.0901 -> 1.0895 (211s)
+09:01:10 [all] layer 5: relative error 1.0895 -> 1.0885 (271s)
+09:02:21 [all] layer 6: relative error 1.0886 -> 1.0878 (342s)
+09:04:11 [all] layer 7: relative error 1.0855 -> 1.0848 (452s)
+09:05:42 [all] layer 8: relative error 1.0822 -> 1.0812 (543s)
+09:07:52 [all] layer 9: relative error 1.0759 -> 1.0744 (674s)
+09:10:43 [all] layer 10: relative error 1.0706 -> 1.0685 (844s)
+09:14:20 [all] layer 11: relative error 1.0594 -> 1.0574 (1061s)
+09:16:48 [all] layer 12: relative error 1.0436 -> 1.0407 (1209s)
+09:19:09 [all] layer 13: relative error 1.0303 -> 1.0262 (1350s)
+09:21:40 [all] layer 14: relative error 1.0136 -> 1.0083 (1501s)
+09:24:21 [all] layer 15: relative error 7.8342 -> 1.7735 (1662s)
+09:24:26 [all] with per-token correction: alpha=0.249 greedy=0.219
+09:24:32 [2-15] no correction: alpha=0.058 greedy=0.099
+09:24:44 [2-15] layer 2: relative error 0.0032 -> 0.0024 (17s)
+09:25:07 [2-15] layer 3: relative error 0.0064 -> 0.0055 (40s)
