@@ -1,0 +1,359 @@
+% refs.bib for the GLUT report (IEEEtran.bst).
+% Every entry was checked against CrossRef (DOI), the arXiv API, PMLR pages or OpenAlex; see refs_notes.md.
+% Titles are double-braced on purpose: IEEEtran.bst keeps their capitalisation, and the
+% citation-checker script cannot parse braces nested inside a title.
+% Optional: put \bstctlcite{IEEEexample:BSTcontrol} right after \begin{document} to shorten
+% author lists longer than six names to "First Author et al." (saves space).
+
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLuse_forced_etal       = "yes",
+  CTLmax_names_forced_etal = "6",
+  CTLnames_show_etal       = "1"
+}
+
+% ---------------------------------------------------------------- speculative decoding
+
+@inproceedings{leviathan2023,
+  author    = {Leviathan, Yaniv and Kalman, Matan and Matias, Yossi},
+  title     = {{Fast Inference from Transformers via Speculative Decoding}},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {19274--19286},
+  publisher = {PMLR},
+  year      = {2023},
+  eprint    = {2211.17192},
+  archivePrefix = {arXiv}
+}
+
+@article{chen2023,
+  author  = {Chen, Charlie and Borgeaud, Sebastian and Irving, Geoffrey and Lespiau, Jean-Baptiste and Sifre, Laurent and Jumper, John},
+  title   = {{Accelerating Large Language Model Decoding with Speculative Sampling}},
+  journal = {arXiv preprint arXiv:2302.01318},
+  year    = {2023},
+  eprint  = {2302.01318},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{zhou2024,
+  author    = {Zhou, Yongchao and Lyu, Kaifeng and Rawat, Ankit Singh and Menon, Aditya Krishna and Rostamizadeh, Afshin and Kumar, Sanjiv and Kagy, Jean-François and Agarwal, Rishabh},
+  title     = {{DistillSpec: Improving Speculative Decoding via Knowledge Distillation}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  eprint    = {2310.08461},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{li2024eagle,
+  author    = {Li, Yuhui and Wei, Fangyun and Zhang, Chao and Zhang, Hongyang},
+  title     = {{EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty}},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {235},
+  pages     = {28935--28948},
+  publisher = {PMLR},
+  year      = {2024},
+  eprint    = {2401.15077},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------- lookup-table / PQ inference
+
+@inproceedings{blalock2021,
+  author    = {Blalock, Davis and Guttag, John},
+  title     = {{Multiplying Matrices Without Multiplying}},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {139},
+  pages     = {992--1004},
+  publisher = {PMLR},
+  year      = {2021},
+  eprint    = {2106.10860},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{tang2023,
+  author    = {Tang, Xiaohu and Wang, Yang and Cao, Ting and Zhang, Li Lyna and Chen, Qi and Cai, Deng and Liu, Yunxin and Yang, Mao},
+  title     = {{LUT-NN: Empower Efficient Neural Network Inference with Centroid Learning and Table Lookup}},
+  booktitle = {Proceedings of the 29th Annual International Conference on Mobile Computing and Networking (MobiCom)},
+  pages     = {1--15},
+  publisher = {ACM},
+  year      = {2023},
+  doi       = {10.1145/3570361.3613285},
+  eprint    = {2302.03213},
+  archivePrefix = {arXiv}
+}
+
+@article{mccarter2022,
+  author  = {McCarter, Calvin and Dronen, Nicholas},
+  title   = {{Look-ups are not (yet) all you need for deep learning inference}},
+  journal = {arXiv preprint arXiv:2207.05808},
+  year    = {2022},
+  eprint  = {2207.05808},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{wei2025,
+  author    = {Wei, Jianyu and Cao, Shijie and Cao, Ting and Ma, Lingxiao and Wang, Lei and Zhang, Yanyong and Yang, Mao},
+  title     = {{T-MAC: CPU Renaissance via Table Lookup for Low-Bit LLM Deployment on Edge}},
+  booktitle = {Proceedings of the Twentieth European Conference on Computer Systems (EuroSys)},
+  pages     = {278--292},
+  publisher = {ACM},
+  year      = {2025},
+  doi       = {10.1145/3689031.3696099},
+  eprint    = {2407.00088},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------- product quantization and fast scanning
+
+@article{jegou2011,
+  author  = {Jégou, Hervé and Douze, Matthijs and Schmid, Cordelia},
+  title   = {{Product Quantization for Nearest Neighbor Search}},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {33},
+  number  = {1},
+  pages   = {117--128},
+  year    = {2011},
+  doi     = {10.1109/TPAMI.2010.57}
+}
+
+@inproceedings{ge2013opq,
+  author    = {Ge, Tiezheng and He, Kaiming and Ke, Qifa and Sun, Jian},
+  title     = {{Optimized Product Quantization for Approximate Nearest Neighbor Search}},
+  booktitle = {2013 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {2946--2953},
+  publisher = {IEEE},
+  year      = {2013},
+  doi       = {10.1109/CVPR.2013.379}
+}
+
+@article{ge2014opq,
+  author  = {Ge, Tiezheng and He, Kaiming and Ke, Qifa and Sun, Jian},
+  title   = {{Optimized Product Quantization}},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {36},
+  number  = {4},
+  pages   = {744--755},
+  year    = {2014},
+  doi     = {10.1109/TPAMI.2013.240}
+}
+
+@inproceedings{blalock2017bolt,
+  author    = {Blalock, Davis W. and Guttag, John V.},
+  title     = {{Bolt: Accelerated Data Mining with Fast Vector Compression}},
+  booktitle = {Proceedings of the 23rd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
+  pages     = {727--735},
+  publisher = {ACM},
+  year      = {2017},
+  doi       = {10.1145/3097983.3098195},
+  eprint    = {1706.10283},
+  archivePrefix = {arXiv}
+}
+
+@article{andre2015,
+  author  = {André, Fabien and Kermarrec, Anne-Marie and Le Scouarnec, Nicolas},
+  title   = {{Cache Locality Is Not Enough: High-Performance Nearest Neighbor Search with Product Quantization Fast Scan}},
+  journal = {Proceedings of the VLDB Endowment},
+  volume  = {9},
+  number  = {4},
+  pages   = {288--299},
+  year    = {2015},
+  doi     = {10.14778/2856318.2856324}
+}
+
+@inproceedings{andre2017quickadc,
+  author    = {André, Fabien and Kermarrec, Anne-Marie and Le Scouarnec, Nicolas},
+  title     = {{Accelerated Nearest Neighbor Search with Quick ADC}},
+  booktitle = {Proceedings of the 2017 ACM on International Conference on Multimedia Retrieval (ICMR)},
+  pages     = {159--166},
+  publisher = {ACM},
+  year      = {2017},
+  doi       = {10.1145/3078971.3078992},
+  eprint    = {1704.07355},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------- quantization, training, models, data
+
+@inproceedings{frantar2023,
+  author    = {Frantar, Elias and Ashkboos, Saleh and Hoefler, Torsten and Alistarh, Dan},
+  title     = {{GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2023},
+  eprint    = {2210.17323},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{hu2022lora,
+  author    = {Hu, Edward J. and Shen, Yelong and Wallis, Phillip and Allen-Zhu, Zeyuan and Li, Yuanzhi and Wang, Shean and Wang, Lu and Chen, Weizhu},
+  title     = {{LoRA: Low-Rank Adaptation of Large Language Models}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2022},
+  eprint    = {2106.09685},
+  archivePrefix = {arXiv}
+}
+
+@article{bengio2013ste,
+  author  = {Bengio, Yoshua and Léonard, Nicholas and Courville, Aaron},
+  title   = {{Estimating or Propagating Gradients Through Stochastic Neurons for Conditional Computation}},
+  journal = {arXiv preprint arXiv:1308.3432},
+  year    = {2013},
+  eprint  = {1308.3432},
+  archivePrefix = {arXiv}
+}
+
+@article{yang2025qwen3,
+  author  = {Yang, An and others},
+  title   = {{Qwen3 Technical Report}},
+  journal = {arXiv preprint arXiv:2505.09388},
+  year    = {2025},
+  eprint  = {2505.09388},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{merity2017,
+  author    = {Merity, Stephen and Xiong, Caiming and Bradbury, James and Socher, Richard},
+  title     = {{Pointer Sentinel Mixture Models}},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2017},
+  eprint    = {1609.07843},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{horowitz2014,
+  author    = {Horowitz, Mark},
+  title     = {{Computing's Energy Problem (and What We Can Do About It)}},
+  booktitle = {2014 IEEE International Solid-State Circuits Conference Digest of Technical Papers (ISSCC)},
+  pages     = {10--14},
+  publisher = {IEEE},
+  year      = {2014},
+  doi       = {10.1109/ISSCC.2014.6757323}
+}
+
+% ---------------------------------------------------------------- closest prior work found by search
+% (a)/(b): compressed, quantized or table-based drafters
+
+@article{georganas2025mlspecqd,
+  author  = {Georganas, Evangelos and Kalamkar, Dhiraj and Kozlov, Alexander and Heinecke, Alexander},
+  title   = {{ML-SpecQD: Multi-Level Speculative Decoding with Quantized Drafts}},
+  journal = {arXiv preprint arXiv:2503.13565},
+  year    = {2025},
+  eprint  = {2503.13565},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{zhao2025qspec,
+  author    = {Zhao, Juntao and Lu, Wenhao and Wang, Sheng and Kong, Lingpeng and Wu, Chuan},
+  title     = {{QSpec: Speculative Decoding with Complementary Quantization Schemes}},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages     = {4779--4795},
+  publisher = {Association for Computational Linguistics},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.emnlp-main.240},
+  eprint    = {2410.11305},
+  archivePrefix = {arXiv}
+}
+
+@article{zhang2025specmquant,
+  author  = {Zhang, Yudi and Zhao, Weilin and Han, Xu and Zhao, Tiejun and Xu, Wang and Cao, Hailong and Zhu, Conghui},
+  title   = {{Speculative Decoding Meets Quantization: Compatibility Evaluation and Hierarchical Framework Design}},
+  journal = {arXiv preprint arXiv:2505.22179},
+  year    = {2025},
+  eprint  = {2505.22179},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{yan2025decoding,
+  author    = {Yan, Minghao and Agarwal, Saurabh and Venkataraman, Shivaram},
+  title     = {{Decoding Speculative Decoding}},
+  booktitle = {Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL), Volume 1: Long Papers},
+  pages     = {6460--6473},
+  publisher = {Association for Computational Linguistics},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.naacl-long.328},
+  eprint    = {2402.01528},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{he2024rest,
+  author    = {He, Zhenyu and Zhong, Zexuan and Cai, Tianle and Lee, Jason D. and He, Di},
+  title     = {{REST: Retrieval-Based Speculative Decoding}},
+  booktitle = {Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL), Volume 1: Long Papers},
+  pages     = {1582--1595},
+  publisher = {Association for Computational Linguistics},
+  year      = {2024},
+  doi       = {10.18653/v1/2024.naacl-long.88},
+  eprint    = {2311.08252},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{mun2026spectra,
+  author    = {Mun, HanGyeol and Meng, Jian and Chen, Chun-Ting and Byun, Hyung Joon and He, Yifan and Hu, Xiaofeng and Park, Sungjin and Seo, Jae-sun},
+  title     = {{Spectra: An Asymmetric-Precision Speculative Decoding LLM Accelerator with Product Quantization and Reconfigurable Flip-Flop Buffers in 28nm CMOS}},
+  booktitle = {2026 IEEE/JSAP Symposium on VLSI Technology and Circuits},
+  pages     = {1--3},
+  publisher = {IEEE},
+  year      = {2026},
+  doi       = {10.1109/VLSITechnologyandCir65830.2026.11577608}
+}
+
+@article{kim2026bsspec,
+  author  = {Kim, Jiwoo and Park, Gunho and Yoo, Sunwoo and Park, Baeseong and Lee, Dongsoo and Lee, Youngjoo},
+  title   = {{BS-Spec: BFP-Based Bit-Sharing for Self-Speculative LLM Decoding with LUT-Driven Mixed-Precision Acceleration}},
+  journal = {arXiv preprint arXiv:2610.22877},
+  year    = {2026},
+  eprint  = {2610.22877},
+  archivePrefix = {arXiv}
+}
+
+% (c): language models / transformers computed with lookup tables
+
+@inproceedings{he2026lutllm,
+  author    = {He, Zifan and Ye, Shengyu and Ma, Rui and Wang, Yang and Cong, Jason},
+  title     = {{LUT-LLM: Efficient Language Model Inference with Memory-based Computations on FPGAs}},
+  booktitle = {2026 IEEE 34th Annual International Symposium on Field-Programmable Custom Computing Machines (FCCM)},
+  pages     = {109--118},
+  publisher = {IEEE},
+  year      = {2026},
+  doi       = {10.1109/FCCM68464.2026.00027},
+  eprint    = {2511.06174},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{li2025lutdla,
+  author    = {Li, Guoyu and Ye, Shengyu and Chen, Chunyun and Wang, Yang and Yang, Fan and Cao, Ting and Liu, Cheng and Sabry Aly, Mohamed M. and Yang, Mao},
+  title     = {{LUT-DLA: Lookup Table as Efficient Extreme Low-Bit Deep Learning Accelerator}},
+  booktitle = {2025 IEEE International Symposium on High Performance Computer Architecture (HPCA)},
+  pages     = {671--684},
+  publisher = {IEEE},
+  year      = {2025},
+  doi       = {10.1109/HPCA61900.2025.00057},
+  eprint    = {2501.10658},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{zeng2023lookupffn,
+  author    = {Zeng, Zhanpeng and Davies, Michael and Pulijala, Pranav and Sankaralingam, Karthikeyan and Singh, Vikas},
+  title     = {{LookupFFN: Making Transformers Compute-lite for CPU inference}},
+  booktitle = {Proceedings of the 40th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {40707--40718},
+  publisher = {PMLR},
+  year      = {2023},
+  eprint    = {2403.07221},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{schonleber2025stellanera,
+  author    = {Schönleber, Jannis and Cavigelli, Lukas and Perotti, Matteo and Benini, Luca and Andri, Renzo},
+  title     = {{Stella Nera: A Differentiable Maddness-Based Hardware Accelerator for Efficient Approximate Matrix Multiplication}},
+  booktitle = {2025 IEEE Computer Society Annual Symposium on VLSI (ISVLSI)},
+  pages     = {1--6},
+  publisher = {IEEE},
+  year      = {2025},
+  doi       = {10.1109/ISVLSI65124.2025.11130225},
+  eprint    = {2311.10207},
+  archivePrefix = {arXiv}
+}

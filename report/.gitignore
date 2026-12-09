@@ -1,0 +1,13 @@
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+__pycache__/
+.DS_Store
+figs/options.*
+figs/opt_*.pdf
+figs/make_options.py

@@ -1,0 +1,108 @@
+% Supplement: excluded from the three-page limit.
+\section{Every component and its measured effect}
+\label{sup:parts}
+Table~\ref{tab:parts} lists each component of GLUT with the measurement that isolates it. Acceptance changes are in points of $\alpha$ (0.01). Unless a row says otherwise, acceptance is against Qwen3-1.7B on 128 held-out sequences with $L{=}4$, $K{=}16$, and times are for 8 threads on one 16-core Sapphire Rapids machine. Rows marked $\dagger$ are in the drafter timed in Table~\ref{tab:e2e}. Low-bit weights did not make the projections faster in our kernels: inside C at 8 threads, the 196 projections take 13.2 ms with 16-bit weights and 12.4 ms with 4-bit or 2-bit weights.
+
+\begin{table*}[t]
+\centering
+\caption{Components of GLUT with the measurement that isolates each. The first group raises acceptance and the second lowers time.}
+\label{tab:parts}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+Component & What it does & Measured effect & Setting \\
+\midrule
+Product-quantized tables$^\dagger$ & Chunks of $L$ inputs, $K$ prototypes, 8-bit tables & $\alpha$ 0.074 with tables fit per layer in isolation & 16 test sequences \\
+Ridge refit, sequential calibration,$^\dagger$ & Tables fit on the converted model's inputs to the & 0.074 $\to$ 0.318 together; not ablated separately & 60 calibration \\
+\quad drift correction, channel permutation, & dense model's outputs; residual drift cancelled; & & sequences, \\
+\quad per-channel scaling, temperature & MLP channels regrouped and rescaled & & 16 test sequences \\
+More calibration data$^\dagger$ & 60 $\to$ 572 sequences & +13.2 (0.318 $\to$ 0.450); +14.5 at one ridge prior (0.241 $\to$ 0.386) & 16; 128 sequences \\
+Fine-tuning before conversion$^\dagger$ & Rank-16 LoRA and norm gains toward the target & dense 0.558 $\to$ 0.628; after conversion +3.3 & vs.\ 8B; vs.\ 1.7B \\
+Table training after conversion$^\dagger$ & Output tables of the last 14 layers, total-variation loss & +5.2 [4.9, 5.5]; second seed within 0.03 & \\
+ & & +3.4, +2.9, +1.7, +0.1 for $L4K16$, $L2K16$, $L2K32$, $L2K64$ & vs.\ 8B \\
+Table shape$^\dagger$ & $L{=}4$, $K{=}16$ $\to$ $L{=}2$, $K{=}32$ & +13.5 (0.403 $\to$ 0.538) & vs.\ 8B \\
+Target-feature head & Lookup head on the target's last hidden state & +4.6 on released weights, +2.2 after fine-tuning & 48 sequences \\
+16-bit tables for three outlier layers, & Options found by ablation on the released weights & validation 0.260 $\to$ 0.357; test equal to the & 60 calibration \\
+\quad stronger ridge prior, rotated encoders & & default conversion (0.316 against 0.318) & sequences \\
+\midrule
+Lookup output head$^\dagger$ & 4-bit codes, shortlist of 1{,}024, exact rescoring & 4.38 $\to$ 0.98 ms, 311 $\to$ 41 MB read, $-0.4$ points & \\
+Whole rows per thread & Each thread reads its table rows end to end & 12.8 $\to$ 8.6 ms for 196 projections, same outputs & \\
+Integer accumulation$^\dagger$ & Power-of-two table steps, rows added as 16-bit integers & 8.6 $\to$ 6.1 ms; $-0.5$ points ($-5.2$ if applied after conversion) & \\
+Column-split kernel$^\dagger$ & Each thread owns 64 output columns & draft step 8.8 $\to$ 5.1 ms (profiler) & 16 threads \\
+Decode loop in C$^\dagger$ & Both models, cache, sampling in one C library & draft step with every projection zeroed: 18.6 $\to$ 5.9 ms & \\
+Batched verification$^\dagger$ & Target scores $\gamma{+}1$ positions in one pass over its weights & four positions in 104 ms; the target alone takes 102 ms per token & 16 threads, 8B \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\section{Timing protocol and the first-configuration effect}
+\label{sup:timing}
+Each timing run starts four processes per repeat: the target alone, the new lookup drafter at $\gamma\in\{2,3,4\}$, the $L{=}4$, $K{=}16$ lookup drafter at $\gamma\in\{2,3\}$, and the dense drafter at $\gamma\in\{3,4\}$. A process loads both models, generates 16 warm-up tokens, and then times its draft lengths in the order given. The random seed is fixed, so the generated tokens are identical across repeats and only the timing varies. Fig.~\ref{fig:rounds} shows every repeat.
+
+The first draft length timed in a process is slower than the later ones in both of its parts. For the dense drafter, verifying four positions at $\gamma{=}3$ (first) takes 128 ms, and verifying five at $\gamma{=}4$ (second) takes 115 ms. For the lookup drafters at $\gamma{=}3$ (second), verifying four positions takes 104 ms. Draft steps show the same pattern: 11.5--12.6 ms first against 10.4--11.0 ms later for the dense drafter, and 7.7 against 6.7 ms for $L{=}2$, $K{=}32$. The slowdown is 10--25\% depending on the drafter. A draft step should not depend on $\gamma$, so we attribute the difference to warm-up of the process. The dense drafter was therefore never timed at $\gamma{=}3$ in steady state, and the target alone, which is a single configuration in its own process, may also be slower than its steady state.
+
+A draft-and-verify cycle costs $\gamma$ draft steps and one verification. With steady-state values pooled over the five runs (10.7 ms per dense draft step, 104 ms to verify four positions, 2.123 tokens per cycle), the dense drafter at $\gamma{=}3$ would take $(3\times10.7+104)/2.123=64$ ms per token. The same arithmetic reproduces its measured time at $\gamma{=}4$: $(4\times10.7+115)/2.247=70.2$ ms against 70.4 measured. For the fine-tuned dense drafter, which produced 2.426 tokens per cycle at $\gamma{=}4$ in an earlier version of the decoder, it gives 65 ms at $\gamma{=}4$. At $\gamma{=}3$ it gives about 59 ms, if its tokens per cycle scale as the released drafter's do. GLUT's measured 61.7 ms lies between these estimates. A rerun that discards the first configuration, adds the fine-tuned dense drafter, and uses more repeats would settle the comparison.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{fig_rounds.pdf}
+\caption{\textbf{Configurations timed first in their process are slower than later ones of the same drafter.} Every timing repeat against Qwen3-8B (16 threads). Light grey: timed first. Dark grey: dense drafter, timed second. Orange and blue: lookup drafters, timed second or third.}
+\label{fig:rounds}
+\end{figure}
+
+\section{What did not work}
+\label{sup:failed}
+\textbf{Training all layers.} Table~\ref{tab:layers} trains the two residual-writing tables of the last $n$ layers. Acceptance saturates at 8 layers and collapses when the first four layers are included: their updates change the codes of every later layer, which the gradient does not see. Two estimates of the gradient with respect to a table layer's input (from the dense weight, and from the slope of each table) both made the drafter worse (0.345 and 0.351 against 0.389 and 0.384 without them). A KL loss lowered KL from 3.03 to 2.41 and lowered acceptance by 2 points; total variation is the loss that matches the metric.
+
+\begin{table}[!htb]
+\centering
+\caption{Training saturates at 8 layers and collapses at 28. Acceptance against Qwen3-1.7B on 64 validation sequences after 1M training tokens (the +5.2 in Table~\ref{tab:parts} uses 4M tokens and 128 test sequences).}
+\label{tab:layers}
+\footnotesize
+\begin{tabular}{@{}lc@{}}
+\toprule
+Layers trained & $\alpha$ \\
+\midrule
+none & 0.393 \\
+last 1 (MLP output only) & 0.418 \\
+last 4 & 0.422 \\
+last 8, 14, 20 or 24 & 0.425 \\
+all 28 & 0.261 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Feeding target features into the drafter.} Injecting the target's hidden states into the drafter's residual stream at one or four layers raised the dense drafter from 0.611 to 0.615 and 0.644, and fine-tuning without any injection reached 0.695. After conversion the injected variants gained at most 0.5 points. The lookup conversion keeps only part of what the dense drafter learns.
+
+\textbf{Small kernel changes.} Prefetching table rows, huge pages, and sharing codes between the query, key and value projections each changed the time by under 4\%.
+
+\section{Larger targets and a larger drafter}
+\label{sup:targets}
+Table~\ref{tab:targets} times the earlier $L{=}4$, $K{=}16$ drafter (tables trained against Qwen3-1.7B, nothing recalibrated) against three larger targets, in our first C decode loop on an AWS r7i.8xlarge with 8 threads. That loop verifies without the batched kernel, so verification grows with $\gamma$ and absolute speedups are lower than in Table~\ref{tab:e2e}. By kernel times and the standard formula~\cite{leviathan2023}, this drafter matched the dense one against a 1.7B target (1.28$\times$ against 1.26$\times$); measured in this loop it was behind (1.05$\times$ against 1.12$\times$). The lookup drafter is a net speedup at every target size and stays behind the dense drafter. Speedups repeat to about $\pm$0.1$\times$ across machines of the same type. The same conversion applied unchanged to Qwen3-1.7B gives a drafter that reads 0.132$\times$ its 16-bit bytes.
+
+\begin{table}[!htb]
+\centering
+\caption{The earlier $L{=}4$, $K{=}16$ lookup drafter is a net speedup at every target size and behind the dense drafter. Speedup over the target alone at the best draft length (first C decode loop, 8 threads); $\alpha$ on 64 sequences.}
+\label{tab:targets}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Qwen3-8B & Qwen3-14B & Qwen3-32B \\
+\midrule
+Target alone, ms per token & 200.3 & 376.9 & 844.4 \\
+\midrule
+Dense 0.6B & 1.37$\times$ & 1.43$\times$ & 1.44$\times$ \\
+GLUT 0.6B, trained tables & 1.22$\times$ & 1.30$\times$ & 1.28$\times$ \\
+Dense 1.7B & 1.35$\times$ & 1.51$\times$ & 1.59$\times$ \\
+GLUT 1.7B, converted only & 1.19$\times$ & 1.30$\times$ & 1.28$\times$ \\
+\midrule
+$\alpha$, dense 0.6B & 0.556 & 0.533 & 0.506 \\
+$\alpha$, GLUT 0.6B & 0.397 & 0.381 & 0.358 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Code}
+The submitted archive is the repository at \url{https://github.com/bluffish/GLUT}. \texttt{README.md} gives the commands for data preparation, conversion (\texttt{drafter.py}), baselines (\texttt{baselines.py}, \texttt{gptq.py}), table training (\texttt{qat/}), the lookup output head (\texttt{vocab/}), the kernels and decoder (\texttt{speed/}), and the Slurm jobs behind every number (\texttt{cluster/}). Result files are under \texttt{results/}.
