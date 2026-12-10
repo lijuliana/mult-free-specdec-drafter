@@ -15,31 +15,46 @@ That is 1.6× faster than the target alone (99.4 ms) and 1.2× faster than with 
 
 ## Why
 
-- At batch size 1, a drafter's step time is set by how many weight bytes it reads. Shrinking the drafter
-  makes every draft step cheaper.
-- Weight quantization is the usual way to cut those bytes, and it fails at 2 bits. A Qwen3-0.6B drafter
-  quantized to 2 bits with GPTQ keeps an acceptance rate of 0.066 against Qwen3-1.7B, against 0.650 at
-  16 bits. In our CPU kernels, 4-bit and 2-bit weights were also at most 6% faster than 16-bit ones,
-  because they must be dequantized before every multiply.
-- Lookup-table networks (MADDNESS, LUT-NN) replace a matrix product with a few table reads. They lose
-  accuracy as more layers are converted, so earlier work converted only some layers. A drafter can absorb
-  that error, because the target verifies every token: a worse drafter costs speed, never output quality.
+Much work on speculative decoding speeds it up by making drafters agree more with the target
+([DistillSpec](https://arxiv.org/abs/2310.08461), [EAGLE](https://arxiv.org/abs/2401.15077)). Yet a
+drafter's usefulness depends heavily on its latency, and its accuracy as a language model predicts that
+usefulness poorly ([Yan et al., 2025](https://arxiv.org/abs/2402.01528)). At batch size 1, and especially
+on a CPU, a draft step streams every weight from memory, so its latency is set by the bytes it reads.
+Ideally, we would like a drafter that reads a small fraction of its weight bytes and still proposes tokens
+the target accepts.
+
+The obvious way to cut those bytes is to quantize the drafter's weights. At 2 bits, however, a Qwen3-0.6B
+drafter quantized with GPTQ keeps an acceptance rate of 0.066 against Qwen3-1.7B, compared to 0.650 at
+16 bits. Low-bit weights must also be dequantized before every multiply, and in our CPU kernels 4-bit and
+2-bit projections were at most 6% faster than 16-bit ones.
+
+We instead turn to lookup-table networks (MADDNESS, LUT-NN), which replace a matrix product with a few
+table reads indexed by the input. Their error compounds as more layers are converted, so earlier work
+converted only some layers and still lost task accuracy. A drafter is a natural place to absorb this
+error: the target verifies every token, so a less accurate drafter only slows decoding and never changes
+its output.
 
 ## What we did
 
 1. **Lookup projections.** Each projection's input is split into chunks of L values. Each chunk is matched
-   to the nearest of K stored prototypes, that code selects one row of an int8 table, and the selected
-   rows are summed. A token reads 1/(2L) of the 16-bit bytes plus the prototypes, for any K.
-2. **Layer-by-layer, error-cancelling calibration.** The dense and the partly converted model run side by
-   side on calibration text. Each table is fit on the converted model's own inputs to the dense model's
-   outputs, so it also undoes part of the error from earlier layers. This took acceptance from 0.074 (each
-   table fit alone) to 0.318 on 60 calibration sequences and 0.450 on 572 (Qwen3-1.7B target, L=4, K=16).
-3. **Guidance by the target.** The drafter is fine-tuned toward the target with LoRA before conversion,
-   and the tables of the last 14 layers are then trained directly on acceptance (total-variation loss,
-   straight-through gradient).
-4. **Lookups end to end.** A lookup output head scores the vocabulary with 4-bit codes and rescores the
-   top 1,024 exactly (4.4 → 1.0 ms per step). Table scales are powers of two, so rows are added as
-   integers. Both models run in one fused C decoder with batched verification.
+   to the nearest of K stored prototypes, and that code selects one row of an int8 table, which stores the
+   weight matrix applied to that prototype. The selected rows are summed. A token reads 1/(2L) of the
+   16-bit bytes plus the prototypes, for any K, so L sets the bytes read and K the precision.
+2. **Layer-by-layer, error-cancelling calibration.** An obvious idea is to fit each table to its own layer,
+   on the dense model's inputs and outputs. This gives an acceptance rate of only 0.074 (Qwen3-1.7B target,
+   L=4, K=16), because at run time every layer receives inputs already distorted by the tables before it.
+   We therefore convert the model one layer at a time, running the dense and the partly converted model
+   side by side. Each table is fit on the converted model's own inputs to the dense model's outputs, so it
+   learns to undo part of the upstream error. This raises acceptance to 0.318 on 60 calibration sequences
+   and 0.450 on 572.
+3. **Guidance by the target.** Calibration matches the dense model, while the quantity we care about is
+   acceptance, which equals 1 − TV(target, drafter). We fine-tune the drafter toward the target with LoRA
+   before conversion, then train the tables of the last 14 layers on the total-variation loss with a
+   straight-through gradient.
+4. **Lookups end to end.** Once the projections are cheap, the rest of the step dominates. A lookup
+   output head scores the vocabulary with 4-bit codes and rescores the top 1,024 exactly (4.4 → 1.0 ms
+   per step). Table scales are powers of two, so rows are added as integers. Both models run in one fused
+   C decoder with batched verification.
 
 ## Results
 
