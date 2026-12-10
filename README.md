@@ -1,75 +1,113 @@
-# Multiplication-Free Drafting for Speculative Decoding
+# GLUT: Guided Lookup-Table Drafters for Speculative Decoding
 
-CS 2420 Group 2 · Juliana Li, Eric Xu, Bowen Yang, Adam Zhou
+Bowen Yang, Juliana Li, Adam Zhou, Eric Xu · Harvard CS 2420 final project, Fall 2026
 
-A drafter for speculative decoding whose linear layers are precomputed lookup tables (MADDNESS,
-Blalock and Guttag 2021), with table rows chosen using the target model's own features. At batch
-size 1 the tables read 1/16 of the bytes of 16-bit weights, and the target still verifies every token,
-so output quality is unchanged.
+**[Paper (PDF)](report/main.pdf)** · **[Code](glut/)** · [Team repo](https://github.com/bluffish/GLUT)
 
-## Documents
+Can a speculative-decoding drafter work if every one of its projection matrices is replaced by table
+lookups? Yes, on a CPU. We converted all 196 projections of a Qwen3-0.6B drafter into product-quantization
+lookup tables. A draft step now reads 0.27× the bytes of the 16-bit weights and multiplies by no weights
+in its projections. With Qwen3-8B as the target, decoding takes 61.7 ms per token on 16 CPU threads.
+That is 1.6× faster than the target alone (99.4 ms) and 1.2× faster than with the released 16-bit drafter
+(71.6 ms) in the same run.
 
-- [PROPOSAL_SHORT.md](PROPOSAL_SHORT.md): the condensed proposal.
-- [PROPOSAL.md](PROPOSAL.md): the full proposal, with the cost model, related work and references.
-- [experiments/README.md](experiments/README.md): how each experiment is run, and its full results.
+<img src="figures/glut_speedup.png" width="520" alt="End-to-end speedup over Qwen3-8B alone: the GLUT drafter reaches 1.61x, the 16-bit drafter 1.39x, and a 2-bit GPTQ drafter an estimated 0.96x">
 
-## Status
+## Why
 
-Llama-3.2-1B drafter, Llama-3.2-3B target (Llama-3.1-8B access pending), WikiText-103, one A10G. Tables
-use 16 centroids per chunk of 8 inputs, with 8-bit entries. Acceptance is the per-token acceptance rate
-against the target. Timing is one decode step at batch 1 with a 16-bit output head; projections without
-tables run at 4 bits. In the acceptance runs, projections without tables stayed exact (16 bits).
+- At batch size 1, a drafter's step time is set by how many weight bytes it reads. Shrinking the drafter
+  makes every draft step cheaper.
+- Weight quantization is the usual way to cut those bytes, and it fails at 2 bits. A Qwen3-0.6B drafter
+  quantized to 2 bits with GPTQ keeps an acceptance rate of 0.066 against Qwen3-1.7B, against 0.650 at
+  16 bits. In our CPU kernels, 4-bit and 2-bit weights were also at most 6% faster than 16-bit ones,
+  because they must be dequantized before every multiply.
+- Lookup-table networks (MADDNESS, LUT-NN) replace a matrix product with a few table reads. They lose
+  accuracy as more layers are converted, so earlier work converted only some layers. A drafter can absorb
+  that error, because the target verifies every token: a worse drafter costs speed, never output quality.
 
-| Drafter | ms per draft token | Acceptance needed to match 4-bit | Acceptance, best without target features | Acceptance with target features (same training without them) | Overall speedup |
+## What we did
+
+1. **Lookup projections.** Each projection's input is split into chunks of L values. Each chunk is matched
+   to the nearest of K stored prototypes, that code selects one row of an int8 table, and the selected
+   rows are summed. A token reads 1/(2L) of the 16-bit bytes plus the prototypes, for any K.
+2. **Layer-by-layer, error-cancelling calibration.** The dense and the partly converted model run side by
+   side on calibration text. Each table is fit on the converted model's own inputs to the dense model's
+   outputs, so it also undoes part of the error from earlier layers. This took acceptance from 0.074 (each
+   table fit alone) to 0.318 on 60 calibration sequences and 0.450 on 572 (Qwen3-1.7B target, L=4, K=16).
+3. **Guidance by the target.** The drafter is fine-tuned toward the target with LoRA before conversion,
+   and the tables of the last 14 layers are then trained directly on acceptance (total-variation loss,
+   straight-through gradient).
+4. **Lookups end to end.** A lookup output head scores the vocabulary with 4-bit codes and rescores the
+   top 1,024 exactly (4.4 → 1.0 ms per step). Table scales are powers of two, so rows are added as
+   integers. Both models run in one fused C decoder with batched verification.
+
+## Results
+
+Qwen3-8B target, Sapphire Rapids CPU, 16 threads, 16 prompts × 64 new tokens, mean of three repeats.
+Speedup is against the target alone in the same run.
+
+| Drafter | Bytes read (vs 16-bit) | Acceptance α | Draft step (ms) | ms per token | Speedup |
 | --- | --- | --- | --- | --- | --- |
-| Exact 16-bit | 6.55 | 0.83 | 0.74 | | 1.06× |
-| 4-bit weights everywhere | 3.45 | 0.66 | 0.66 | | 1.30× |
-| Tables everywhere | 3.38 | 0.65 | 0.30 trained (0.03 untrained) | | 0.69× |
-| Tables in layers 2–15, layers 0–1 exact | about 3.38 (estimated) | about 0.65 | 0.33 trained (0.06 untrained) | | 0.72× |
-| Tables on attention, layers 2–15 | 3.63 | 0.67 | 0.44 | 0.42 (0.43) | 0.83× |
-| Tables on MLP down-projections, layers 4–15 | about 3.38 (estimated) | about 0.65 | 0.45 | 0.35 (0.36) | 0.88× |
-| Tables on all MLP projections, layers 4–15 | 3.24 | 0.64 | 0.06 untrained | not run | 0.53× |
+| None (Qwen3-8B alone) | | | | 99.4 | 1.00× |
+| Released 16-bit Qwen3-0.6B | 1.00 | 0.558 | 10.8 | 71.6 | 1.39× |
+| GLUT, L=4, K=16 | 0.14 | 0.403 | 5.2 | 76.4 | 1.34× |
+| GLUT, L=2, K=16 | 0.26 | 0.501 | 6.7 | 70.2 | 1.53× |
+| GLUT, L=2, K=64 | 0.29 | 0.556 | 7.0 | 63.5 | 1.51× |
+| **GLUT, L=2, K=32** | **0.27** | **0.538** | **6.7** | **61.7** | **1.61×** |
 
-Overall speedup is decoding speed relative to the 3B target alone (16.2 ms per token), from
-(1 − α^(γ+1)) / ((1 − α)(γc + 1)) with γ = 5 drafted tokens per round, α the best acceptance without
-target features and c the drafter's time per token divided by the target's. Below 1× the drafter slows
-decoding down. Trained tables use a learned scoring term whose small encoding cost is not in the timing.
-"Trained" means table entries, centroids and row choice trained together against the target on 2M tokens.
-The layers 2–15 timing is estimated from an L40S run, where it equals tables everywhere (2.37 ms against
-2.33 ms for 4-bit); there, 4-bit layers 0–1 were timed, while the acceptance run kept them exact.
+- **GLUT is the fastest drafter we measured.** The gain comes from the draft step, which drops from 10.8
+  to 6.7 ms. Tokens accepted per draft-and-verify cycle are nearly equal (2.07 against 2.12).
+- **At the bytes of 2-bit weights, GLUT keeps 4.8× the acceptance of 2-bit GPTQ.** With the same 60
+  calibration sequences, GLUT keeps 0.318 against 0.066 (Qwen3-1.7B target). With more data and trained
+  tables it keeps 0.502 (7.6×).
+- **More prototypes recover the dense drafter's acceptance.** At L=2, acceptance rises from 0.501 (K=16)
+  to 0.538 (K=32) and 0.556 (K=64), level with the 16-bit drafter's 0.558.
+- **Fewer bytes only made the drafter faster with lookups.** The drafter's 196 projections take 15.4 ms
+  with 16-bit weights and 15.0 ms with 2-bit weights (7× fewer bytes). With the same bytes as 2-bit,
+  GLUT's lookups take 6.1 ms (8 threads, our kernels).
 
-What we know:
+## Limits
 
-- **Speed.** Table projections are 5.8× faster than 16-bit ones, but a 4-bit drafter is nearly as fast,
-  because attention, normalization, launch overhead and the output head dominate once weights are 4-bit.
-  A table drafter step is 2% faster than a 4-bit one today, and about 30% faster in the best case
-  (fused kernel, table output head).
-- **Accuracy.** One table layer costs 2 points of acceptance, but the error compounds: tables in every
-  projection collapse the drafter. Training the tables against the target recovers much of it for
-  partial sets (0.09 → 0.45 on 12 down-projections), not for whole layers.
-- **Target-guided row choice.** The first attempt made the drafter worse; the cause was an optimizer
-  scaling bug, now fixed. With stable training the target's features tie a row choice trained without
-  them. The main claim is not supported in this design.
-- **What it takes to beat 4-bit.** A table drafter needs about 0.64 acceptance (0.59 in the best speed
-  case) to match the 4-bit drafter's speedup at 0.66.
+- **The 1.2× over the 16-bit drafter needs a rerun.** The first configuration timed in each process runs
+  10–25% slow, and the 16-bit drafter at γ=3 was always timed first. Its steady-state step times give
+  about 64 ms per token. GLUT is also built from a fine-tuned drafter (α 0.628) and was compared with the
+  released one; we estimate a fine-tuned 16-bit drafter at 59–65 ms. The rerun plan is in
+  [report/RERUN_BEFORE_SUBMITTING.md](report/RERUN_BEFORE_SUBMITTING.md).
+- **Storage.** The L=2, K=32 tables take 8× the memory of the 16-bit weights (about 7 GB). GLUT trades
+  memory capacity for bandwidth.
+- **Scope.** One model family, one dataset (WikiText-103), CPU, batch size 1. 4-bit drafters and optimized
+  low-bit kernels such as T-MAC were not timed.
 
-Open directions: bandwidth-bound hardware (phones, CPUs) where table bytes dominate, a table output
-head, a 1–2 layer drafter fed by the target's features so errors compound through fewer layers, and
-feeding the features into the drafter continuously instead of only through the row choice.
+## Early experiments (Llama, GPU)
+
+Before GLUT, this repo tested the idea on a Llama-3.2-1B drafter and a Llama-3.2-3B target on one A10G
+GPU, with tables (16 centroids per chunk of 8 inputs) and a row choice informed by the target's features.
+These runs shaped the final design:
+
+- **Tables in every projection collapsed the drafter.** Acceptance fell to 0.03 untrained and 0.30 after
+  training, against 0.74 for the exact drafter. Layers 0 and 1 were the most damaging to convert.
+  GLUT's error-cancelling calibration is what made full conversion work.
+- **On a GPU, a 4-bit drafter was nearly as fast as tables.** A fused Triton table kernel was 5.8×
+  faster than 16-bit, but a whole table drafter step was only 2% faster than a 4-bit one, because
+  attention, launch overhead and the output head dominate. This pointed the final project to CPUs and a
+  lookup output head.
+- **Choosing table rows with the target's features did not help.** With stable training it tied a row
+  choice trained without them, so the final project guides the drafter through fine-tuning and
+  acceptance training instead.
+
+Full results are in [experiments/README.md](experiments/README.md); the original proposal is in
+[PROPOSAL.md](PROPOSAL.md) ([short version](PROPOSAL_SHORT.md)).
 
 ## Layout
 
 ```
-PROPOSAL.md, PROPOSAL_SHORT.md   proposal
-figures/                         draft-verify schematic (TikZ source and renders)
-experiments/lut.py               table construction, encoders, ridge refit, table layer
-experiments/exp1_single_layer.py experiment 1: one projection replaced, KL and top-1
-experiments/diag_layer.py        experiment 1 diagnostic: sources of layer error
-experiments/exp2_acceptance.py   experiment 2: whole drafter, acceptance against the target
-experiments/exp7_finetune.py     experiment 7: train table entries against the target
-experiments/exp3_guided.py       experiment 3: row-choice variants, with and without target features
-experiments/bench_kernel.py      experiment 4: fused Triton table kernel against BF16
-experiments/bench_drafter.py     experiment 4: whole drafter step, 16-bit vs 4-bit vs tables
-experiments/plot_exp*.py         figures
-results/                         CSVs, logs and plots for every run
+report/        final report: main.tex, supplement.tex, refs.bib, figures, main.pdf
+glut/          GLUT code: conversion, table training, output head, C decoder, cluster jobs, results
+               (commands in glut/README.md; run them from inside glut/)
+experiments/   early Llama experiments: table layers, acceptance, row choice, Triton kernel
+results/       CSVs, logs and plots for the early experiments
+figures/       schematic and README figure
+PROPOSAL*.md   project proposal
 ```
+
+To build the paper: `cd report && latexmk -pdf main.tex`.
