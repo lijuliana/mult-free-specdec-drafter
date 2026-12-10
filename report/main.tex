@@ -1,0 +1,242 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\graphicspath{{figs/}}
+\definecolor{glutblue}{HTML}{0072B2}
+\definecolor{dgrey}{HTML}{333333}
+
+% ---- headline numbers (results/ext/target8b on master). Update here after a rerun. ----
+\newcommand{\msGlut}{61.7}      % GLUT L2 K32 trained, gamma 3, ms per token
+\newcommand{\msDense}{71.6}     % dense Qwen3-0.6B, gamma 4, same job
+\newcommand{\msTarget}{99.4}    % Qwen3-8B alone, same job
+\newcommand{\spTarget}{1.61}    % msTarget / msGlut
+\newcommand{\spDense}{1.16}     % msDense / msGlut
+\newcommand{\spDenseT}{1.39}    % msTarget / msDense
+\newcommand{\aGlut}{0.538}
+\newcommand{\aDense}{0.558}
+\newcommand{\aDenseFT}{0.628}
+\newcommand{\stepGlut}{6.7}
+\newcommand{\stepDense}{10.8}
+
+\makeatletter
+\let\glutoldmaketitle\@maketitle
+\renewcommand{\@maketitle}{\glutoldmaketitle
+\begin{center}\begin{minipage}{\textwidth}\centering
+\begin{minipage}[c]{0.585\textwidth}
+\centering
+\begin{tikzpicture}[x=1.22cm,y=1.05cm,>={Stealth[length=1.6mm,width=1.3mm]}]
+  \tikzset{val/.style={draw=dgrey,line width=0.35pt,minimum size=2.6mm,inner sep=0pt},
+           ent/.style={draw=dgrey,line width=0.3pt,minimum width=2.9mm,minimum height=3.6mm,inner sep=0pt},
+           arr/.style={->,line width=0.45pt,draw=dgrey},
+           stagecap/.style={font=\footnotesize,align=center,text=dgrey}}
+  \def\dy{0.62}
+  % chunks of the input: L=2 values each
+  \foreach \r in {0,...,3} {
+    \pgfmathsetmacro{\yy}{-\r*\dy}
+    \node[val] (u\r) at (0.0,\yy) {};
+    \node[val] (v\r) at (0.26,\yy) {};
+    \node[font=\scriptsize,anchor=east,text=dgrey] at (-0.17,\yy) {$x_{\the\numexpr\r+1\relax}$};
+  }
+  % encoder
+  \node[draw=dgrey,line width=0.45pt,minimum width=2.05cm,minimum height=2.35cm,align=center,font=\footnotesize,inner sep=2pt]
+       (enc) at (1.98,-1.5*\dy) {nearest of $K$\\stored prototypes\\[2pt]$\downarrow$\\[1pt]code $k_c$};
+  % table rows: K entries, the code selects one
+  \foreach \r/\sel in {0/1,1/3,2/5,3/1} {
+    \pgfmathsetmacro{\yy}{-\r*\dy}
+    \draw[arr] (0.47,\yy) -- (enc.west |- 0,\yy);
+    \draw[arr] (enc.east |- 0,\yy) -- (3.38,\yy);
+    \foreach \j in {0,...,5} {
+      \pgfmathsetmacro{\xx}{3.58+0.31*\j}
+      \ifnum\j=\sel
+        \node[ent,fill=glutblue,draw=glutblue] (t\r) at (\xx,\yy) {};
+      \else
+        \node[ent] at (\xx,\yy) {};
+      \fi
+    }
+  }
+  % sum
+  \node[draw=glutblue,fill=glutblue,text=white,line width=0.45pt,minimum size=7mm,font=\normalsize] (sum) at (6.55,-1.5*\dy) {$\Sigma$};
+  \foreach \r in {0,...,3} {
+    \pgfmathsetmacro{\yy}{-\r*\dy}
+    \draw[->,line width=0.45pt,draw=glutblue] (5.42,\yy) -- (sum.west);
+  }
+  \node[font=\small,anchor=west] at (sum.east) {\,$y\approx Wx$};
+  % captions under each stage
+  \node[stagecap] at (0.13,-4.15*\dy) {input $x$,\\chunks of $L$};
+  \node[stagecap] at (4.35,-4.15*\dy) {table $T_c$: $K$ rows; the code\\picks \textcolor{glutblue}{one row} to read};
+  \node[stagecap] at (6.85,-4.15*\dy) {integer adds,\\no multiplies};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.40\textwidth}
+\centering
+\includegraphics[width=\linewidth]{fig_speedup.pdf}
+\end{minipage}
+\def\@captype{figure}\setcounter{figure}{0}
+\caption{\textbf{GLUT turns every weight matrix of the drafter into table lookups and decodes with an 8B target 1.6$\times$ faster than the target alone and 1.2$\times$ faster than the 16-bit drafter.} \emph{Left:} a lookup projection. Each chunk of the input is encoded as the code of its nearest stored prototype, the code picks one precomputed row of that chunk's table, and the rows are added as integers. A token reads one of $K$ rows per chunk: $1/(2L)$ of the bytes of 16-bit weights, plus prototypes. \emph{Right:} end-to-end speedup over Qwen3-8B alone on a 16-thread CPU (mean of three repeats). GLUT uses $L{=}2$, $K{=}32$. 2-bit GPTQ was not timed in this decoder; its bar is estimated from its acceptance (0.066, measured against Qwen3-1.7B) and the 16-bit draft step.}
+\label{fig:teaser}
+\end{minipage}\end{center}\vspace{-2mm}}
+\makeatother
+
+\begin{document}
+
+\title{GLUT: Guided Lookup-Table Drafters for Speculative Decoding}
+
+\author{\IEEEauthorblockN{Team 2: Bowen Yang, Juliana Li, Adam Zhou, Eric Xu}
+\IEEEauthorblockA{Harvard University, CS 2420 (Fall 2026)\\
+\{bowenyang, julianali, adamzhou, ericxu\}@college.harvard.edu}}
+
+\maketitle
+\thispagestyle{plain}\pagestyle{plain}  % IEEEtran conference mode hides page numbers by default
+\setcounter{figure}{1}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\begin{abstract}
+In speculative decoding, a small drafter proposes tokens and a large target model verifies them in one forward pass. At batch size 1 on a CPU, the drafter's step time is bound by the weight bytes it reads. GLUT replaces all 196 weight matrices of a Qwen3-0.6B drafter with product-quantization lookup tables, so a step reads 0.27$\times$ the bytes of the 16-bit weights and its projections multiply by no weights. Because the target verifies every token, table errors lower only the acceptance rate. Each layer is calibrated on the converted model's own inputs, and tables are then trained on acceptance. Against Qwen3-8B, acceptance is \aGlut{} (released 16-bit drafter: \aDense). On a 16-thread CPU, GLUT generates a token in \msGlut{} ms: 1.6$\times$ faster than the target alone and 1.2$\times$ faster than with the 16-bit drafter (\msDense{} ms). At the bytes of 2-bit weights, acceptance is 4.8$\times$ that of 2-bit GPTQ.
+\end{abstract}
+
+% =====================================================================================
+\section{Introduction}
+
+\textbf{Problem.} Speculative decoding~\cite{leviathan2023,chen2023} accelerates sampling from a large target model without changing its output distribution. A drafter proposes $\gamma$ tokens, one forward pass (draft step) each; the target scores all $\gamma{+}1$ positions in a single batched pass and accepts the longest prefix consistent with its own distribution. The speedup depends on the acceptance rate $\alpha$ and the draft-step latency. At batch size 1 on a CPU, each step streams every weight from DRAM, so its latency is set by memory bandwidth.
+
+\vspace{1.5pt}\textbf{Gap.} Weight quantization is the standard way to reduce a drafter's memory traffic, but at 2 bits a Qwen3-0.6B drafter quantized with GPTQ~\cite{frantar2023} retains an acceptance rate of 0.066 against Qwen3-1.7B, versus 0.650 at 16 bits (Section~\ref{sec:res-bytes}). Low-bit weights must also be dequantized before each multiply-accumulate: in our CPU kernels, 4-bit and 2-bit projections were at most 6\% faster than 16-bit ones (Supplement~\ref{sup:parts}).
+
+\vspace{1.5pt}\textbf{Goal and idea.} We seek a drafter that reads a small fraction of its 16-bit weight bytes per token and still proposes tokens the target accepts. Lookup-table networks~\cite{blalock2021,tang2023} replace matrix products with table reads indexed by quantized activations. Prior work evaluates them by task accuracy, which degrades as more layers are converted~\cite{tang2023,mccarter2022}. A drafter can absorb this error: the target verifies every token, so approximation error costs only speed. GLUT (Fig.~\ref{fig:teaser}) converts all 196 projection matrices in the 28 layers of Qwen3-0.6B into lookup tables and guides them by the target: we fine-tune toward it before conversion and train the tables on acceptance. The baseline (dense drafter) is the released 16-bit Qwen3-0.6B.
+
+\vspace{1.5pt}\textbf{Novelty.} To our knowledge, GLUT is the first speculative-decoding drafter built by converting a neural language model into lookup tables. Also new are calibration in which each table cancels upstream error, training tables on acceptance, and spending table storage to recover acceptance at fixed bytes.
+
+\vspace{1.5pt}\textbf{Contributions.} We make three main contributions:
+\begin{enumerate}[\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}]
+\item A lookup drafter that reads 0.27$\times$ the bytes of 16-bit weights and keeps \aGlut{} acceptance against Qwen3-8B (dense drafter: \aDense; Sections~\ref{sec:approach}, \ref{sec:res-bytes}).
+\item At 2-bit bytes, 4.8$\times$ the acceptance of 2-bit GPTQ with the same calibration data (0.318 vs.\ 0.066; Section~\ref{sec:res-bytes}).
+\item An all-lookup decoder (output head, integer kernel, C loop) that is 1.6$\times$ faster than the target alone and 1.2$\times$ faster than the dense drafter (Section~\ref{sec:res-e2e}).
+\end{enumerate}
+
+% =====================================================================================
+\section{Approach}
+\label{sec:approach}
+
+\subsection{Lookup projections}
+A projection $y=Wx$ with $W\in\mathbb{R}^{d_\mathrm{out}\times d_\mathrm{in}}$ is replaced by product quantization~\cite{jegou2011}. The input is split into $C=d_\mathrm{in}/L$ chunks $x_c$ of $L$ values. Each chunk has $K$ prototypes $p_{c,k}$ and a table $T_c\in\mathbb{Z}^{K\times d_\mathrm{out}}$ of 8-bit entries:
+\begin{equation}
+k_c=\arg\min_k\lVert x_c-p_{c,k}\rVert^2,\qquad y\approx\textstyle\sum_{c=1}^{C}T_c[k_c].
+\end{equation}
+We call $k_c$ the chunk's code and $(L,K)$ the table shape. Prototypes stay in cache; tables are read from memory, one row per chunk.
+
+\textbf{Bytes read vs.\ stored.} The 16-bit matrix costs $2\,d_\mathrm{in}d_\mathrm{out}$ bytes per token. The tables cost $d_\mathrm{in}d_\mathrm{out}/L$, a fraction $1/(2L)$, and occupy $K$ times that in memory. A quantized weight matrix is read in full; a lookup table separates bytes read ($L$) from precision ($K$), the right trade when a step is limited by memory bandwidth. With the prototypes counted (0.01--0.04), $L{=}4$, $K{=}16$ reads 0.137$\times$ the 16-bit bytes, about as much as 2-bit weights, and $L{=}2$ reads 0.26--0.29$\times$, about as much as 4-bit weights.
+
+\subsection{Layer-by-layer conversion}
+Against Qwen3-1.7B with $L{=}4$, $K{=}16$, fitting each table to its own layer in isolation gives an acceptance rate of 0.074, because every layer receives inputs already distorted by earlier layers. Our conversion runs the dense model and the partly converted model side by side on calibration text, layer by layer. Prototypes come from $k$-means on the converted model's inputs. With the codes fixed, the tables are fit by ridge regression to the dense model's outputs. Each table therefore sees the inputs it will get at run time and learns to undo part of the upstream error. The two projections of a layer that write into the residual stream are also fit to cancel the drift accumulated between the two models' residual streams. This error-cancelling calibration is our secret weapon. The full conversion raises acceptance from 0.074 to 0.318 on 60 calibration sequences and to 0.450 on 572.
+
+\subsection{Tables trained on acceptance}
+The acceptance rate of speculative sampling is $\alpha=\mathbb{E}\sum_v\min(p_v,q_v)=1-\mathrm{TV}(p,q)$ for target distribution $p$ and drafter distribution $q$~\cite{leviathan2023}. Before conversion, we fine-tune the dense drafter toward the target with rank-16 LoRA adapters~\cite{hu2022lora}. After conversion, we train the 8-bit table entries themselves on the total-variation loss, with a straight-through gradient through the rounding~\cite{bengio2013ste}. With the codes held fixed, the final hidden state is a sum of table rows, so the gradient for a layer's two residual-writing tables (attention output and MLP down projection) is exact as long as an update does not change codes downstream. We train these tables in the last 14 layers; including the first four makes training collapse (Supplement~\ref{sup:failed}).
+
+\subsection{Lookups end to end}
+\textbf{Output head.} The vocabulary matrix (151{,}936$\times$1{,}024) is 311~MB, one quarter of the drafter. We store each row as 4-bit codes, score all tokens by lookups, and compute exact logits for the best 1{,}024, from which the drafter samples (4.4 to 1.0 ms per step). Speculative sampling is exact for any proposal, so the output is unchanged.
+
+\textbf{Kernel and decoder.} The quantization scales of the tables are constrained to powers of two during conversion, so rows are added as 16-bit integers with no multiplication. The whole decoding loop runs in C for both models, which removed 12.7 ms of PyTorch overhead per draft step, and the target verifies the $\gamma{+}1$ positions in one batched pass.
+
+\textbf{Prior work we build on.} The lookup layer follows~\cite{blalock2021,tang2023}, the layer-by-layer fit GPTQ~\cite{frantar2023}, which also calibrates on already-quantized inputs but does not cancel residual drift, and the total-variation objective DistillSpec~\cite{zhou2024}.
+
+% =====================================================================================
+\section{Implementation}
+\label{sec:impl}
+\textbf{Models and data.} The drafter is Qwen3-0.6B and the target is Qwen3-8B~\cite{yang2025qwen3}; Section~\ref{sec:res-bytes} uses Qwen3-1.7B as the target. All text is WikiText-103~\cite{merity2017} in sequences of 256 tokens. Conversion uses 572 calibration sequences from the training split. Acceptance is $\alpha$ under teacher forcing on 128 held-out test sequences, with 95\% bootstrap intervals. A point is 0.01 of $\alpha$.
+
+\textbf{Baselines.} Round-to-nearest and GPTQ~\cite{frantar2023} weight quantization with one scale per 128 weights, on the lookup conversion's calibration sequences.
+
+\textbf{Timing.} We time speculative sampling on a Sapphire Rapids node with 16 threads: 16 prompts of 128 tokens, 64 new tokens each. A timing run interleaves its configurations over three repeats. Every model, including the target alone, runs in the same C decoder (AVX-512, OpenMP), which we checked against PyTorch. Code: \url{https://github.com/bluffish/GLUT}.
+
+% =====================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{End-to-end speed}
+\label{sec:res-e2e}
+GLUT is the fastest drafter we measured (Fig.~\ref{fig:teaser}, Table~\ref{tab:e2e}). With $L{=}2$, $K{=}32$ it generates a token in \msGlut{} ms against \msTarget{} ms for Qwen3-8B alone, a \spTarget$\times$ speedup. The 16-bit drafter in the same run reaches \spDenseT$\times$ (\msDense{} ms), so GLUT is \spDense$\times$ faster than it. Every $L{=}2$ shape is at least 1.5$\times$ faster than the target alone, and with $K{=}64$ GLUT's slowest repeat is faster than the fastest of the 16-bit drafter's 14 repeats across all runs.
+
+\begin{table}[t]
+\centering
+\caption{GLUT drafters with $L{=}2$ speed up Qwen3-8B by 1.5--1.6$\times$, more than the 16-bit drafter. 16 threads, mean of three repeats; speedup is against the target alone in the same run (95.6--107.7 ms). The $L{=}4$ row pools 14 repeats.}
+\label{tab:e2e}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Drafter & Bytes read & $\alpha$ & Step (ms) & ms/token & Speedup \\
+\midrule
+none (Qwen3-8B alone) & -- & -- & -- & 99.4 & 1.00$\times$ \\
+16-bit Qwen3-0.6B & 1.00 & 0.558 & 10.8 & 71.6 & 1.39$\times$ \\
+\midrule
+GLUT $L{=}4$, $K{=}16$ & 0.14 & 0.403 & 5.2 & 76.4 & 1.34$\times$ \\
+GLUT $L{=}2$, $K{=}16$ & 0.26 & 0.501 & 6.7 & 70.2 & 1.53$\times$ \\
+GLUT $L{=}2$, $K{=}64$ & 0.29 & 0.556 & 7.0 & 63.5 & 1.51$\times$ \\
+\textbf{GLUT} $\mathbf{L{=}2}$\textbf{,} $\mathbf{K{=}32}$ & \textbf{0.27} & \textbf{0.538} & \textbf{6.7} & \textbf{61.7} & \textbf{1.61$\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Source of the speedup}
+\label{sec:res-step}
+Decoding at batch size 1 is limited by the bytes read (Fig.~\ref{fig:bytes}): Qwen3 targets from 1.7B to 32B all run at about 75~GB/s. At 8 threads, the drafter's 196 projections take 15.4 ms with 16-bit weights and 15.0 ms with 2-bit weights, 7$\times$ fewer bytes; with the same bytes, GLUT's lookups take 6.1 ms. In the full decoder the draft step drops from \stepDense{} ms to \stepGlut{} ms at $L{=}2$, $K{=}32$, which is where GLUT's end-to-end gain comes from: tokens per draft-and-verify cycle are nearly equal (2.07 against 2.12 at $\gamma{=}3$). At about 20~GB/s, the lookups are no longer bandwidth bound. Supplement~\ref{sup:parts} lists each component's effect.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_bytes.pdf}
+\caption{\textbf{Time per token follows the bytes read, and in our kernels only lookup tables turn fewer bytes into a faster drafter.} Targets: Qwen3 1.7B to 32B alone in our C decoder. Drafter: the 196 projections of Qwen3-0.6B per token. All at 8 threads; the dashed line is 75~GB/s.}
+\label{fig:bytes}
+\end{figure}
+
+\subsection{Acceptance at matched bytes}
+\label{sec:res-bytes}
+Weight quantization keeps acceptance down to 3 bits and collapses at 2 bits (Fig.~\ref{fig:size}; 0.066 against Qwen3-1.7B). At the same bytes, GLUT keeps 0.318 with the same 60 calibration sequences as GPTQ (4.8$\times$), and 0.502 with more data and trained tables (7.6$\times$). Against Qwen3-8B, more prototypes recover the rest: at $L{=}2$, acceptance rises from 0.501 ($K{=}16$) to \aGlut{} ($K{=}32$) and 0.556 ($K{=}64$), level with the 16-bit drafter (\aDense) at 0.29$\times$ its bytes read. 4-bit weights match these bytes and keep their acceptance, but our 4-bit kernel is no faster than 16-bit (Section~\ref{sec:res-step}); we did not compare optimized low-bit kernels~\cite{wei2025}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_size.pdf}
+\caption{\textbf{At the bytes of 2-bit weights, GLUT keeps 4.8$\times$ the acceptance of 2-bit GPTQ with the same calibration data, and 7.6$\times$ with more data and trained tables.} Acceptance of Qwen3-0.6B drafters against Qwen3-1.7B (16 test sequences, $\pm$0.02) by bytes read per token. Grey: weight quantization (4-bit round to nearest, 3- and 2-bit GPTQ, groups of 128).}
+\label{fig:size}
+\end{figure}
+
+\subsection{Limitations}
+\label{sec:limits}
+\textbf{Baselines and timing.} (i) GLUT is built from a dense drafter fine-tuned toward the target ($\alpha=\aDenseFT$), and we timed only the released one (\aDense). We estimate 59--65 ms per token for the fine-tuned drafter, level with GLUT. (ii) The first configuration timed in each process runs 10--25\% slower, which affects the dense drafter at $\gamma{=}3$; steady-state step times give it about 64 ms (Supplement~\ref{sup:timing}). (iii) Repeats vary by about $\pm$7 ms, and the best shape was chosen on these timings.
+\textbf{Storage.} The $L{=}2$, $K{=}32$ tables occupy 8$\times$ the 16-bit weights (about 7~GB): GLUT trades memory capacity for bandwidth and does not suit devices short of memory.
+\textbf{Scope.} One model family and dataset, CPU, batch size 1; 4-bit drafters were not timed in the final decoder.
+
+% =====================================================================================
+\section{Related Work}
+\label{sec:related}
+\textbf{LUT-NN}~\cite{tang2023} builds on MADDNESS~\cite{blalock2021} and replaces layers with learned-prototype lookups trained for task accuracy. It converts only the last six layers of BERT and reports an 80\% accuracy loss when the first two are converted. \textbf{LUT-LLM}~\cite{he2026lutllm} is the closest conversion: it computes the linear layers of Qwen3-1.7B by table lookup on an FPGA, quantizing activations and weights together, and loses 1 to 3 points of task accuracy. Neither is used as a drafter or judged by acceptance. \textbf{T-MAC}~\cite{wei2025} uses table lookups on CPUs for language models with low-bit weights. Its tables are indexed by weight bits and built from activations at run time, so it still reads every weight; GLUT's tables are indexed by activations and read one row in $K$. Earlier compressed drafters use 4-bit weights~\cite{georganas2025mlspecqd,zhao2025qspec}.
+
+% =====================================================================================
+\section{Conclusion}
+\textbf{Contribution.} A language model whose projections are all lookup tables works as a drafter: at 0.27$\times$ the bytes read it speeds up an 8B target 1.6$\times$ on a CPU.
+
+\textbf{Lessons.} Kernel times predicted the wrong ranking until the whole loop ran in C, and calibration data (+13 points) and table shape (+13.5, at twice the bytes) moved acceptance more than any training (at most +5.2).
+
+\textbf{Self-assessment.} Our goal, a multiplication-free, target-guided drafter that speeds up speculative decoding, is met: GLUT is 1.2$\times$ faster than the dense drafter. Feeding the target's hidden states into the drafter helped least (+2--5 points, not timed).
+
+\textbf{Future work.} Time the fine-tuned dense and 4-bit drafters, shorten the draft step, compress table storage, and convert a 1.7B drafter.
+
+\section*{Team Contributions}
+\textbf{Bowen Yang}: lookup conversion, fine-tuning, target-feature head, fused C decoder, column-split kernel, 8B experiments, shape sweep.
+\textbf{Juliana Li}: lookup output head, integer kernel, table training, first C decode loop, 8B--32B timing, figures, report.
+\textbf{Adam Zhou}: ideation, conversion ablations.
+\textbf{Eric Xu}: early experiments, analysis, presentation.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\clearpage
+\appendices
+\input{supplement}
+
+\end{document}
